@@ -4,9 +4,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:haogpt/generated/app_localizations.dart';
 import '../providers/conversation_provider.dart';
 import '../providers/profile_provider.dart';
+import '../models/chat_message.dart';
 import '../models/conversation.dart';
 import '../models/profile.dart';
 import '../services/database_service.dart';
@@ -16,7 +18,28 @@ import '../core/accessibility/motion_preferences.dart';
 import '../core/theme/howai_theme.dart';
 import 'new_conversation_button.dart';
 
-enum _ConversationAction { pin, rename, archive, restore, delete }
+enum _ConversationAction { pin, rename, archive, restore, export, delete }
+
+/// Plain-Markdown rendering of a conversation for text share (plan C4b).
+/// Returns null when nothing is shareable, so callers can fail quietly.
+/// Public for unit testing; labels are intentionally English role markers
+/// matching the exported-artifact convention (like account export files).
+String? buildConversationMarkdown({
+  required String title,
+  required List<ChatMessage> messages,
+}) {
+  final rendered = <String>[];
+  for (final message in messages) {
+    if (message.messageType != MessageType.normal) continue;
+    final text = message.message.trim();
+    if (text.isEmpty) continue;
+    rendered.add(
+      '**${message.isUserMessage ? 'User' : 'HowAI'}:** $text',
+    );
+  }
+  if (rendered.isEmpty) return null;
+  return '# $title\n\n${rendered.join('\n\n')}\n';
+}
 
 typedef _ConversationGroup = ({String title, List<Conversation> conversations});
 
@@ -521,6 +544,13 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
               ),
             ),
             PopupMenuItem(
+              value: _ConversationAction.export,
+              child: _menuAction(
+                Icons.ios_share,
+                AppLocalizations.of(context)!.share,
+              ),
+            ),
+            PopupMenuItem(
               value: _ConversationAction.delete,
               child: _menuAction(
                 Icons.delete_outline,
@@ -570,10 +600,58 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
       case _ConversationAction.restore:
         await provider.restoreConversation(conversation);
         break;
+      case _ConversationAction.export:
+        await _exportConversation(context, conversation);
+        break;
       case _ConversationAction.delete:
         await _confirmDelete(context, provider, conversation);
         break;
     }
+  }
+
+  /// Plan C4b: load the conversation's stored messages and hand a Markdown
+  /// rendering to the platform share sheet. Loading lives in the drawer (it
+  /// already owns [_databaseService]) so export works for any row, not just
+  /// the open conversation. The share sheet itself is a native surface and is
+  /// verified on-device, not in widget tests.
+  Future<void> _exportConversation(
+    BuildContext context,
+    Conversation conversation,
+  ) async {
+    final conversationId = conversation.id;
+    if (conversationId == null) {
+      _showExportSnack(context, AppLocalizations.of(context)!.exportMyDataFailed);
+      return;
+    }
+    // getChatMessages returns newest-first; flip to chronological and lift
+    // the default 100-row window so a full thread exports.
+    final messages = (await _databaseService.getChatMessages(
+      conversationId: conversationId,
+      limit: 5000,
+    )).reversed.toList();
+    final markdown = buildConversationMarkdown(
+      title: conversation.title,
+      messages: messages,
+    );
+    if (!context.mounted) return;
+    if (markdown == null) {
+      _showExportSnack(context, AppLocalizations.of(context)!.exportMyDataFailed);
+      return;
+    }
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: markdown, subject: conversation.title),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      _showExportSnack(context, AppLocalizations.of(context)!.exportMyDataFailed);
+    }
+  }
+
+  void _showExportSnack(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+    );
   }
 
   Future<void> _showRenameDialog(

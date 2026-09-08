@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/agent/agent_action_contracts.dart';
 import '../core/accessibility/motion_preferences.dart';
 import '../core/theme/howai_theme.dart';
+import '../features/actions/presentation/action_presentation.dart';
 import '../models/chat_message.dart';
 import '../providers/profile_provider.dart';
 import '../services/database_service.dart';
@@ -2833,9 +2834,11 @@ class _VoiceApprovalPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.notification_add_outlined,
+                    agentActionIcon(proposal.actionType),
                     size: 19,
-                    color: colors.accent,
+                    color: agentActionIsDestructive(proposal.actionType)
+                        ? colors.danger
+                        : colors.accent,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -2885,8 +2888,16 @@ class _VoiceApprovalPanel extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(88, 38),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
+                    backgroundColor:
+                        agentActionIsDestructive(proposal.actionType)
+                        ? colors.danger
+                        : null,
+                    foregroundColor:
+                        agentActionIsDestructive(proposal.actionType)
+                        ? Colors.white
+                        : null,
                   ),
-                  child: const Text('Approve'),
+                  child: Text(agentActionApprovalLabel(proposal.actionType)),
                 ),
               ],
             ),

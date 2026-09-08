@@ -189,4 +189,71 @@ void main() {
     expect(find.text('One time'), findsOneWidget);
     expect(find.text('Daily'), findsNothing);
   });
+
+  // Commit 2.2 (plan A1): every lifecycle proposal the chat and voice agent
+  // can raise now has a distinct button label and icon, and deletions stay
+  // destructive. Labels/icons come from the proposal's server-validated
+  // action_type, never from model prose.
+  group('management proposals', () {
+    const cases = <String, (String, IconData, bool)>{
+      'reminders_snooze': ('Snooze', Icons.snooze_outlined, false),
+      'reminders_complete': ('Complete', Icons.check_circle_outline, false),
+      'reminders_pause': ('Pause', Icons.pause_circle_outline, false),
+      'reminders_skip_next': ('Skip', Icons.skip_next_outlined, false),
+      'reminders_delete': ('Delete', Icons.delete_outline, true),
+      'reminders_resume': ('Resume', Icons.play_circle_outline, false),
+      'automations_pause': ('Pause', Icons.pause_circle_outline, false),
+      'automations_resume': ('Resume', Icons.play_circle_outline, false),
+      'automations_run_now': ('Run now', Icons.play_circle_outline, false),
+      'automations_update': ('Save changes', Icons.edit_outlined, false),
+      'automations_delete': ('Delete', Icons.delete_outline, true),
+    };
+
+    ActionProposal lifecycle(String actionType) => ActionProposal(
+          proposalId: 'proposal-$actionType',
+          actionType: actionType,
+          arguments: const {'reminder_id': 'r1', 'expected_version': 2},
+          summary: 'Snooze “Rest” until 21:30',
+          warnings: const [],
+          origin: AgentActionOrigin.voice,
+          createdAt: DateTime.utc(2026, 9, 1),
+        );
+
+    for (final entry in cases.entries) {
+      testWidgets('${entry.key}: label, icon, and destructive styling',
+          (tester) async {
+        final (label, icon, destructive) = entry.value;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ActionApprovalCard(
+                proposal: lifecycle(entry.key),
+                onApprove: () {},
+                onReject: () {},
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text(label), findsOneWidget);
+        expect(find.byIcon(icon), findsOneWidget);
+        final scheme =
+            Theme.of(tester.element(find.byType(ActionApprovalCard)))
+                .colorScheme;
+        final button = tester.widget<FilledButton>(
+          find.byWidgetPredicate((widget) => widget is FilledButton),
+        );
+        final background = button.style?.backgroundColor?.resolve(const {});
+        if (destructive) {
+          expect(
+            background,
+            scheme.error,
+            reason: '${entry.key} must render the destructive confirm',
+          );
+        } else {
+          expect(background, isNull);
+        }
+      });
+    }
+  });
 }

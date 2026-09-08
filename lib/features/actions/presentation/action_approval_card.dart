@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/agent/agent_action_contracts.dart';
+import 'action_presentation.dart';
 
 class ActionApprovalCard extends StatelessWidget {
   const ActionApprovalCard({
@@ -43,10 +44,10 @@ class ActionApprovalCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      proposal.actionType.startsWith('automations_')
-                          ? Icons.auto_awesome_outlined
-                          : Icons.notification_add_outlined,
-                      color: colors.onSecondaryContainer,
+                      agentActionIcon(proposal.actionType),
+                      color: agentActionIsDestructive(proposal.actionType)
+                          ? colors.error
+                          : colors.onSecondaryContainer,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -61,7 +62,7 @@ class ActionApprovalCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          _actionLabel(proposal.actionType),
+                          agentActionKindLabel(proposal.actionType),
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -115,8 +116,7 @@ class ActionApprovalCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: isBusy ? null : onApprove,
-                    style: proposal.actionType == 'reminders_delete' ||
-                            proposal.actionType == 'automations_delete'
+                    style: agentActionIsDestructive(proposal.actionType)
                         ? FilledButton.styleFrom(
                             backgroundColor: colors.error,
                             foregroundColor: colors.onError,
@@ -128,7 +128,7 @@ class ActionApprovalCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.check_rounded),
-                    label: Text(_approvalLabel(proposal.actionType)),
+                    label: Text(agentActionApprovalLabel(proposal.actionType)),
                   ),
                 ],
               ),
@@ -137,44 +137,6 @@ class ActionApprovalCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _actionLabel(String actionType) {
-    return actionType
-        .replaceFirst('reminders_', '')
-        .replaceFirst('automations_', '')
-        .replaceAll('_', ' ')
-        .toUpperCase();
-  }
-
-  String _approvalLabel(String actionType) {
-    switch (actionType) {
-      case 'reminders_create':
-      case 'automations_create':
-        return 'Create';
-      case 'reminders_update':
-      case 'automations_update':
-        return 'Save changes';
-      case 'reminders_resume':
-      case 'automations_resume':
-        return 'Resume';
-      case 'reminders_pause':
-      case 'automations_pause':
-        return 'Pause';
-      case 'automations_run_now':
-        return 'Run now';
-      case 'reminders_snooze':
-        return 'Snooze';
-      case 'reminders_skip_next':
-        return 'Skip';
-      case 'reminders_complete':
-        return 'Complete';
-      case 'reminders_delete':
-      case 'automations_delete':
-        return 'Delete';
-      default:
-        return 'Approve';
-    }
   }
 }
 

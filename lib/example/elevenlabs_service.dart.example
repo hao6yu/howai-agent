@@ -16,7 +16,6 @@ class ElevenLabsService {
   static final List<Map<String, String>> availableVoices = [
     {'id': '9BWtsMINqrJLrRacOk9x', 'name': 'Aria'},
     {'id': 'N2lVS1w4EtoT3dr4eOWO', 'name': 'Callum'},
-    {'id': 'iV5XeqzOeJzUHmdQ8FLK', 'name': 'Haoziiiiiii'},
     {'id': 'mlFsujxZWlk6xPyQJgMb', 'name': 'Mary'},
     {'id': 'x7Pz9CsHMAlHFwKlPxu8', 'name': 'Madeline'},
   ];

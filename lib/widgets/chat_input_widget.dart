@@ -906,36 +906,63 @@ class _ChatInputWidgetState extends State<ChatInputWidget> {
 
   Widget _buildThinkingLevelChip() {
     final colorScheme = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: InputChip(
-          visualDensity: const VisualDensity(horizontal: -3, vertical: -4),
-          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          labelPadding: const EdgeInsets.only(left: 2),
-          avatar: Icon(
-            Icons.psychology_outlined,
-            size: 15,
-            color: colorScheme.primary,
+    final l10n = AppLocalizations.of(context)!;
+    return Consumer<SubscriptionService>(
+      builder: (context, subscriptionService, _) {
+        // A persisted explicit choice outliving the subscription must say
+        // so on the chip: previously it rendered as active while the send
+        // path silently dropped it (plan 2.5, commit 1.4).
+        final locked =
+            widget.thinkingLevel.requiresPremium &&
+            !subscriptionService.isPremium;
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Tooltip(
+              message: locked
+                  ? '${l10n.premiumFeatureTitle}: ${l10n.premiumFeatureDesc}'
+                  : _thinkingLevelLabel(widget.thinkingLevel),
+              child: InputChip(
+                visualDensity:
+                    const VisualDensity(horizontal: -3, vertical: -4),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                labelPadding: const EdgeInsets.only(left: 2),
+                avatar: Icon(
+                  locked ? Icons.lock_outline : Icons.psychology_outlined,
+                  size: 15,
+                  color: locked ? colorScheme.outline : colorScheme.primary,
+                ),
+                label: Text(
+                  locked
+                      ? '${_thinkingLevelLabel(widget.thinkingLevel)} • ${l10n.premium}'
+                      : _thinkingLevelLabel(widget.thinkingLevel),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                // Locked chips stay tappable (upgrade prompt) and clearable
+                // so the user is never stuck with an unusable selection.
+                onPressed:
+                    locked ? () => _showUpgradeDialog(context) : null,
+                onDeleted: () =>
+                    widget.onThinkingLevelChanged(ThinkingLevel.auto),
+                deleteIcon: const Icon(Icons.close, size: 15),
+                side: BorderSide(
+                  color: locked
+                      ? colorScheme.outline.withValues(alpha: 0.6)
+                      : colorScheme.outlineVariant.withValues(alpha: 0.7),
+                ),
+                backgroundColor: locked
+                    ? colorScheme.surfaceContainerHighest
+                    : colorScheme.secondaryContainer.withValues(alpha: 0.45),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+            ),
           ),
-          label: Text(
-            _thinkingLevelLabel(widget.thinkingLevel),
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
-          onDeleted: () => widget.onThinkingLevelChanged(ThinkingLevel.auto),
-          deleteIcon: const Icon(Icons.close, size: 15),
-          side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.7),
-          ),
-          backgroundColor:
-              colorScheme.secondaryContainer.withValues(alpha: 0.45),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(9),
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 

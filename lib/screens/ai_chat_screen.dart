@@ -38,6 +38,7 @@ import '../constants/chat_ui_constants.dart';
 import '../models/chat_message.dart';
 import '../models/knowledge_item.dart';
 import '../models/thinking_level.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/reminder.dart';
 import '../core/agent/agent_action_contracts.dart';
 import '../core/agent/chat_response_policy.dart';
@@ -211,7 +212,34 @@ class _AiChatScreenState extends State<AiChatScreen>
   String? _pendingSystemInstruction;
 
   // Paid GPT-5.6 reasoning control. Auto preserves the server-selected profile.
+  // Persisted across launches (plan 2.5, commit 1.4); a premium-only pick is
+  // restored even after a downgrade and rendered locked by the input chip,
+  // never silently dropped at send time.
   ThinkingLevel _thinkingLevel = ThinkingLevel.auto;
+
+  Future<void> _restoreThinkingLevel() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final restored = ThinkingLevel.fromStorage(
+        prefs.getString(ThinkingLevel.storageKey),
+      );
+      // A free user's restored premium pick is kept in memory so it returns
+      // on next upgrade; the input chip renders it locked and the send path
+      // keeps the effective override at auto.
+      if (mounted) setState(() => _thinkingLevel = restored);
+    } catch (error) {
+      debugPrint('[ChatScreen] Thinking level restore failed: $error');
+    }
+  }
+
+  Future<void> _persistThinkingLevel(ThinkingLevel level) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(ThinkingLevel.storageKey, level.storageName);
+    } catch (error) {
+      debugPrint('[ChatScreen] Thinking level persist failed: $error');
+    }
+  }
 
   ActionProposal? _pendingActionProposal;
   bool _pendingActionBusy = false;
@@ -247,6 +275,7 @@ class _AiChatScreenState extends State<AiChatScreen>
 
     // Load previous messages, then add welcome message if needed (after first frame)
     _loadMessages();
+    _restoreThinkingLevel();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _addWelcomeMessageIfNeeded();
       context.read<ReminderProvider>().ensureCapability();
@@ -3347,6 +3376,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                             setState(() {
                               _thinkingLevel = level;
                             });
+                            _persistThinkingLevel(level);
                           },
                           quickActionsKey: _quickActionsKey,
                           speakKey: _speakButtonKey,
@@ -6244,7 +6274,7 @@ class _AiChatScreenState extends State<AiChatScreen>
             ShareParams(
               files: [XFile(filePath)],
               subject: 'AI Message',
-              text: 'Shared from HaoGPT',
+              text: 'Shared from HowAI',
             ),
           );
         } catch (e) {

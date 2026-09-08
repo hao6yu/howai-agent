@@ -34,13 +34,24 @@ void main() {
     ThemeMode themeMode = ThemeMode.light,
     bool disableAnimations = false,
     List<XFile> pendingImages = const <XFile>[],
+    bool premium = false,
   }) async {
+    final subscriptionService = SubscriptionService();
+    if (premium) {
+      // kDebugMode is true under flutter test, so this drives the same
+      // debug-override path the Settings premium toggle uses in the app.
+      await subscriptionService.setDebugPremiumOverride(true);
+    } else {
+      // Deterministic free state even if a prior test persisted the debug
+      // premium override (mirrors subscription_screen_test's clear pattern).
+      await subscriptionService.clearDebugOverride();
+    }
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => SettingsProvider()),
           ChangeNotifierProvider<SubscriptionService>.value(
-            value: SubscriptionService(),
+            value: subscriptionService,
           ),
         ],
         child: MaterialApp(
@@ -202,7 +213,11 @@ void main() {
   });
 
   testWidgets('thinking level uses a compact removable tag', (tester) async {
-    await pumpComposer(tester, thinkingLevel: ThinkingLevel.balanced);
+    await pumpComposer(
+      tester,
+      thinkingLevel: ThinkingLevel.balanced,
+      premium: true,
+    );
 
     expect(find.text('Balanced'), findsOneWidget);
     expect(find.byIcon(Icons.psychology_outlined), findsOneWidget);
@@ -212,6 +227,24 @@ void main() {
     await tester.pump();
 
     expect(find.text('Balanced'), findsNothing);
+  });
+
+  testWidgets('explicit level after downgrade shows a Pro lock, not silent drop', (
+    tester,
+  ) async {
+    // Free user (no premium override) with a persisted explicit level: the
+    // send path would drop the override, so the chip must show it is locked
+    // rather than render as if active (plan 2.5, commit 1.4).
+    await pumpComposer(tester, thinkingLevel: ThinkingLevel.balanced);
+
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.byIcon(Icons.psychology_outlined), findsNothing);
+    expect(find.text('Balanced • Pro'), findsOneWidget);
+
+    // Still clearable so the user is never stuck with an unusable selection.
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    expect(find.text('Balanced • Pro'), findsNothing);
   });
 
   testWidgets('composer honors the reduced-motion accessibility setting', (

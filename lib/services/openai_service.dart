@@ -1719,7 +1719,7 @@ Note: Could not extract text content from this file. Please describe what you'd 
               final title = argMap['title'] as String?;
               final slides = argMap['slides'] as List?;
               final theme = argMap['theme'] as String? ?? 'professional';
-              final author = argMap['author'] as String? ?? 'HaoGPT';
+              final author = argMap['author'] as String? ?? 'HowAI';
 
               if (title != null && slides != null && slides.isNotEmpty) {
                 //// _log('[OpenAIService] Generating PPTX with title: $title, slides: ${slides.length}');
@@ -2003,7 +2003,7 @@ Note: Could not extract text content from this file. Please describe what you'd 
                     final title = argMap['title'] as String?;
                     final slides = argMap['slides'] as List?;
                     final theme = argMap['theme'] as String? ?? 'professional';
-                    final author = argMap['author'] as String? ?? 'HaoGPT';
+                    final author = argMap['author'] as String? ?? 'HowAI';
 
                     if (title != null && slides != null && slides.isNotEmpty) {
                       //// _log('[OpenAIService] Generating PPTX in follow-up with title: $title, slides: ${slides.length}');

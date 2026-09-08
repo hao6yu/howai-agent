@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 import 'package:in_app_purchase_storekit/store_kit_2_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -67,6 +68,52 @@ String resolveDisplayedSubscriptionPrice(
   }
 
   return '—';
+}
+
+/// Whether the store itself reports a first-month-free introductory offer
+/// for this product. Replaces the pre-2.0.7 behaviour where the plan cards
+/// and the trial banner asserted "first month free" unconditionally, with
+/// no reference to store configuration.
+///
+/// Deliberately fail-closed: an absent, unreadable, or differently-shaped
+/// offer shows no trial claim rather than a false one. SK2 products return
+/// false here because the plugin's SK2 wrapper exposes promotional offers
+/// only, not the introductory offer; claiming a trial it cannot verify
+/// would reintroduce the original bug.
+@visibleForTesting
+bool hasFirstMonthFreeIntroductoryOffer(ProductDetails product) {
+  if (product is GooglePlayProductDetails) {
+    final offers = product.productDetails.subscriptionOfferDetails;
+    if (offers == null || offers.isEmpty) return false;
+    // Mirror resolveDisplayedSubscriptionPrice: judge the offer the card
+    // actually purchases through.
+    final index = product.subscriptionIndex;
+    final offer = (index != null && index >= 0 && index < offers.length)
+        ? offers[index]
+        : offers.first;
+    // A first-month-free Play offer is a zero-price phase on the monthly
+    // cadence (free trials of other lengths, e.g. P1W, do not support the
+    // "first month free" wording and intentionally do not show the badge).
+    return offer.pricingPhases.any(
+      (phase) =>
+          phase.priceAmountMicros == 0 && phase.billingPeriod == 'P1M',
+    );
+  }
+
+  if (product is AppStoreProductDetails) {
+    final discount = product.skProduct.introductoryPrice;
+    if (discount == null) return false;
+    if (discount.paymentMode != SKProductDiscountPaymentMode.freeTrail) {
+      return false;
+    }
+    final period = discount.subscriptionPeriod;
+    return period.unit == SKSubscriptionPeriodUnit.month &&
+        period.numberOfUnits >= 1;
+  }
+
+  // AppStoreProduct2Details (SK2) and anything else: not verifiable with
+  // this plugin's wrappers, so no claim.
+  return false;
 }
 
 String _currencySymbolForCode(String currencyCode) {
@@ -313,6 +360,12 @@ class SubscriptionService with ChangeNotifier, WidgetsBindingObserver {
   // Get actual recurring price, with platform-specific handling
   String getActualPrice(ProductDetails product) =>
       resolveDisplayedSubscriptionPrice(product, isIOS: Platform.isIOS);
+
+  /// Whether the store reports a first-month-free introductory offer for
+  /// this product; see [hasFirstMonthFreeIntroductoryOffer]. UI trial
+  /// claims must go through this (fail-closed, 2.0.7 commit 0.4).
+  bool hasFirstMonthFreeOffer(ProductDetails product) =>
+      hasFirstMonthFreeIntroductoryOffer(product);
 
   // ---------------------------------------------------------------------------
   // Debug override (for development/testing only)

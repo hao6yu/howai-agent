@@ -534,15 +534,23 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                               : Colors.black54,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        '• ${AppLocalizations.of(context)!.firstMonthFree}',
-                        style: TextStyle(
-                          fontSize: isTablet ? 14 : 12,
-                          color: Colors.green.shade700,
-                          fontWeight: FontWeight.w500,
+                      // The trial claim renders only when the store's own
+                      // product data reports a free first month (2.0.7
+                      // commit 0.4; previously rendered unconditionally).
+                      if (Provider.of<SubscriptionService>(
+                            context,
+                            listen: false,
+                          ).hasFirstMonthFreeOffer(product)) ...[
+                        const SizedBox(width: 8),
+                        Text(
+                          '• ${AppLocalizations.of(context)!.firstMonthFree}',
+                          style: TextStyle(
+                            fontSize: isTablet ? 14 : 12,
+                            color: Colors.green.shade700,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
 
@@ -1243,9 +1251,20 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     _buildSubscriptionPlans(monthlyProduct, yearlyProduct),
                     const SizedBox(height: 12),
 
-                    // Trial Highlight (compact)
-                    _buildTrialHighlight(),
-                    const SizedBox(height: 12),
+                    // Trial Highlight (compact). Only when the store
+                    // reports a free first month for at least one visible
+                    // plan (2.0.7 commit 0.4; previously unconditional).
+                    if ((monthlyProduct != null &&
+                            subscriptionService.hasFirstMonthFreeOffer(
+                              monthlyProduct,
+                            )) ||
+                        (yearlyProduct != null &&
+                            subscriptionService.hasFirstMonthFreeOffer(
+                              yearlyProduct,
+                            ))) ...[
+                      _buildTrialHighlight(),
+                      const SizedBox(height: 12),
+                    ],
 
                     // Feature Comparison (Free vs Premium)
                     _buildComparisonSection(),

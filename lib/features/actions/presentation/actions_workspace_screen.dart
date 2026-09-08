@@ -22,6 +22,67 @@ enum _ReminderMenuAction {
   delete,
 }
 
+/// One manual snooze choice (plan A2, commit 2.5). Minutes are computed
+/// from the device clock at build time; the server applies the offset to
+/// the reminder's own next occurrence in that reminder's timezone, so
+/// the manual picker stays simple and the model path ("snooze until
+/// tomorrow at 9" via `reminders_snooze`) stays authoritative.
+@visibleForTesting
+class SnoozeOption {
+  const SnoozeOption({
+    required this.label,
+    required this.minutes,
+    required this.target,
+  });
+
+  final String label;
+  final int minutes;
+  final DateTime target;
+}
+
+@visibleForTesting
+List<SnoozeOption> buildSnoozeOptions(DateTime now) {
+  int minutesUntil(DateTime target) {
+    final minutes = target.difference(now).inMinutes;
+    if (minutes < 1) return 1;
+    // Same 1..10080 window the reminder-actions Edge Function enforces.
+    if (minutes > 10080) return 10080;
+    return minutes;
+  }
+
+  final options = <SnoozeOption>[
+    SnoozeOption(
+      label: 'In 10 minutes',
+      minutes: 10,
+      target: now.add(const Duration(minutes: 10)),
+    ),
+    SnoozeOption(
+      label: 'In 1 hour',
+      minutes: 60,
+      target: now.add(const Duration(hours: 1)),
+    ),
+  ];
+  if (now.hour < 21) {
+    final tonight = DateTime(now.year, now.month, now.day, 21);
+    options.add(
+      SnoozeOption(
+        label: 'Tonight',
+        minutes: minutesUntil(tonight),
+        target: tonight,
+      ),
+    );
+  }
+  final tomorrowMorning = DateTime(now.year, now.month, now.day + 1, 9);
+  options.add(
+    SnoozeOption(
+      label: 'Tomorrow morning',
+      minutes: minutesUntil(tomorrowMorning),
+      target: tomorrowMorning,
+    ),
+  );
+  return options;
+}
+
 enum _GeneratedAutomationMenuAction {
   edit,
   runNow,
@@ -497,7 +558,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
       if (reminder.status == ReminderStatus.active) ...[
         const PopupMenuItem(
           value: _ReminderMenuAction.snooze,
-          child: Text('Snooze 10 minutes'),
+          child: Text('Snooze…'),
         ),
         const PopupMenuItem(
           value: _ReminderMenuAction.pause,
@@ -526,6 +587,33 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
     ];
   }
 
+  Future<int?> _pickSnoozeMinutes(Reminder reminder) async {
+    final options = buildSnoozeOptions(DateTime.now());
+    final timeFormat = DateFormat.jm();
+    final selected = await showModalBottomSheet<SnoozeOption>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text('Snooze "${reminder.title}"'),
+              subtitle: const Text('You still confirm the exact new time.'),
+            ),
+            for (final option in options)
+              ListTile(
+                leading: const Icon(Icons.snooze_outlined),
+                title: Text(option.label),
+                subtitle: Text(timeFormat.format(option.target)),
+                onTap: () => Navigator.of(sheetContext).pop(option),
+              ),
+          ],
+        ),
+      ),
+    );
+    return selected?.minutes;
+  }
+
   Future<void> _handleMenuAction(
     ReminderProvider provider,
     Reminder reminder,
@@ -547,10 +635,9 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
         break;
       case _ReminderMenuAction.snooze:
         actionType = 'reminders_snooze';
-        arguments = {
-          ...base,
-          'snooze_minutes': 10,
-        };
+        final snoozeMinutes = await _pickSnoozeMinutes(reminder);
+        if (snoozeMinutes == null) return;
+        arguments = {...base, 'snooze_minutes': snoozeMinutes};
         break;
       case _ReminderMenuAction.complete:
         actionType = 'reminders_complete';

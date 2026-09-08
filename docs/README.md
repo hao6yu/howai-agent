@@ -10,6 +10,7 @@ Release runbooks:
 - [M4.1 interface audit](M4_1_UI_AUDIT.md)
 - [M4.6 Places and Maps refactor](M4_6_PLACES_MAPS_REFACTOR.md)
 - [M7 release candidate](M7_RELEASE_CANDIDATE_RUNBOOK.md)
+- [Next release recommendations (2.1 / 2.2 proposal)](HOWAI_NEXT_RELEASE_RECOMMENDATIONS.md)
 
 ## Environment Variables
 

@@ -3447,12 +3447,16 @@ class _AiChatScreenState extends State<AiChatScreen>
     });
 
     try {
-      // Load only this conversation's messages to keep pagination accurate.
+      // Load exactly one page of this conversation's messages. The initial
+      // fetch must use the same page size as the _hasMore check below and
+      // as _loadMoreMessages: it previously fetched 100 while the check
+      // compared against 50, so any conversation of 100+ messages reported
+      // "no more history" on first load and older messages became
+      // unreachable (fixed in 2.0.7, plan commit 0.3).
       final conversationMessages = await _databaseService.getChatMessages(
         profileId: _currentProfileId,
         conversationId: conversationId,
-        limit:
-            100, // Increase limit to make sure we get all messages for this conversation
+        limit: _pageSize,
         offset: 0,
       );
 

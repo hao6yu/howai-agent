@@ -182,6 +182,9 @@ class _AiChatScreenState extends State<AiChatScreen>
   Timer? _loadingMessageRotationTimer; // Timer to rotate loading messages
   final ValueNotifier<String> _aiLoadingMessage = ValueNotifier<String>('');
   bool _requestCancelled = false; // Flag to track if request was cancelled
+  // Distinguishes an explicit user Stop (plan C1, commit 3.2) from a
+  // timeout/supersede, so a manual stop keeps and persists the partial text.
+  bool _stoppedByUser = false;
   String? _currentRequestId; // Track current request to prevent duplicates
   int _loadingMessageIndex = 0;
 
@@ -718,6 +721,22 @@ class _AiChatScreenState extends State<AiChatScreen>
     _loadingMessageRotationTimer = null;
   }
 
+  /// Plan C1 (3.2): user-requested stop. The streaming loop breaks on the
+  /// next event; the aborted branch then keeps and persists whatever has
+  /// streamed so far. Cancelling the timers prevents a late timeout from
+  /// firing an error toast for an answer the user deliberately stopped.
+  void _stopStreamingGeneration() {
+    if (!_isSending) return;
+    setState(() {
+      _stoppedByUser = true;
+      _requestCancelled = true;
+      _currentRequestId = null;
+    });
+    _aiLoadingTimer?.cancel();
+    _aiTimeoutTimer?.cancel();
+    _stopLoadingMessageRotation();
+  }
+
   bool _streamingMessageAdded = false;
   String? _activeStreamingMessageTimestamp;
   final ValueNotifier<ChatMessage?> _streamingMessage =
@@ -1012,6 +1031,29 @@ class _AiChatScreenState extends State<AiChatScreen>
       if (streamAborted) {
         final shouldClearSending =
             _currentRequestId == requestId || _requestCancelled;
+        // Plan C1 (3.2): a manual Stop keeps the partial answer. Returning
+        // the same map shape as a finished response routes it through the
+        // normal persist path (the persisted row replaces the streamed
+        // placeholder), instead of the timeout/supersede path below that
+        // discards it.
+        final stoppedText = _stoppedByUser ? sanitizeAssistantText(fullText) : '';
+        if (stoppedText.trim().isNotEmpty) {
+          setState(() {
+            _streamingMessageAdded = false;
+            _activeStreamingMessageTimestamp = null;
+            if (shouldClearSending) {
+              _isSending = false;
+            }
+          });
+          _publishStreamingMessage(null);
+          return {
+            'text': stoppedText,
+            'title': title,
+            'images': images,
+            'files': files,
+            'streamTimestamp': timestamp,
+          };
+        }
         setState(() {
           _messages.removeWhere(
             (m) =>
@@ -1391,6 +1433,7 @@ class _AiChatScreenState extends State<AiChatScreen>
       _aiLoadingTimer?.cancel();
       _aiTimeoutTimer?.cancel();
       _requestCancelled = false; // Reset cancellation flag for new request
+      _stoppedByUser = false;
 
       // Set up progress message timer - switch to long wait messages after a while
       _aiLoadingTimer = Timer(_aiLoadingLongWait, () {
@@ -3395,6 +3438,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                             // Show translation dialog
                             _showTranslationDialog();
                           },
+                          onStopGenerating: _stopStreamingGeneration,
                           onSpeakCall: _startElevenLabsCall,
                           thinkingLevel: _thinkingLevel,
                           onThinkingLevelChanged: (level) {

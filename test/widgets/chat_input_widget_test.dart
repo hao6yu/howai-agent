@@ -35,6 +35,8 @@ void main() {
     bool disableAnimations = false,
     List<XFile> pendingImages = const <XFile>[],
     bool premium = false,
+    bool isSending = false,
+    VoidCallback? onStopGenerating,
   }) async {
     final subscriptionService = SubscriptionService();
     if (premium) {
@@ -77,6 +79,8 @@ void main() {
               child: _ComposerHarness(
                 thinkingLevel: thinkingLevel,
                 pendingImages: pendingImages,
+                isSending: isSending,
+                onStopGenerating: onStopGenerating,
               ),
             ),
           ),
@@ -212,6 +216,34 @@ void main() {
     expect(tester.getSize(composer), restingSize);
   });
 
+  testWidgets('stop control replaces send while a generation is in flight', (
+    tester,
+  ) async {
+    var stopCalls = 0;
+    await pumpComposer(tester, isSending: true, onStopGenerating: () => stopCalls++);
+    await tester.enterText(find.byType(TextField), 'in flight');
+    await tester.pumpAndSettle();
+
+    // While sending, the trailing control is a stop button, not the send
+    // arrow, and it stays primary-tappable even though the draft exists.
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward_rounded), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.stop_rounded));
+    await tester.pump();
+    expect(stopCalls, 1);
+  });
+
+  testWidgets('stop control replaces voice controls when idle with no draft', (
+    tester,
+  ) async {
+    // Empty composer + sending (user sent, response streaming): stop shows
+    // in place of the voice controls, so stop is always reachable.
+    await pumpComposer(tester, isSending: true, onStopGenerating: () {});
+    expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.mic_none_rounded), findsNothing);
+  });
+
   testWidgets('thinking level uses a compact removable tag', (tester) async {
     await pumpComposer(
       tester,
@@ -333,10 +365,14 @@ class _ComposerHarness extends StatefulWidget {
   const _ComposerHarness({
     required this.thinkingLevel,
     required this.pendingImages,
+    this.isSending = false,
+    this.onStopGenerating,
   });
 
   final ThinkingLevel thinkingLevel;
   final List<XFile> pendingImages;
+  final bool isSending;
+  final VoidCallback? onStopGenerating;
 
   @override
   State<_ComposerHarness> createState() => _ComposerHarnessState();
@@ -383,7 +419,7 @@ class _ComposerHarnessState extends State<_ComposerHarness>
       textInputFocusNode: _focusNode,
       isVoiceInputMode: _isVoiceInputMode,
       isRecording: false,
-      isSending: false,
+      isSending: widget.isSending,
       pendingImages: widget.pendingImages,
       pendingFiles: const <PlatformFile>[],
       isPdfWorkflowActive: false,
@@ -409,6 +445,7 @@ class _ComposerHarnessState extends State<_ComposerHarness>
       micAnimationController: _micController,
       recordingPulseController: _recordingController,
       onSpeakCall: () {},
+      onStopGenerating: widget.onStopGenerating,
       thinkingLevel: _thinkingLevel,
       onThinkingLevelChanged: (level) {
         setState(() => _thinkingLevel = level);

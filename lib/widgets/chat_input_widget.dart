@@ -59,6 +59,10 @@ class ChatInputWidget extends StatefulWidget {
   // Add callback for ElevenLabs voice call
   final VoidCallback? onSpeakCall;
 
+  // Cancelling an in-flight generation (plan C1, commit 3.2). When non-null
+  // and sending is active, the trailing control becomes a stop button.
+  final VoidCallback? onStopGenerating;
+
   // Paid GPT-5.6 reasoning control.
   final ThinkingLevel thinkingLevel;
   final ValueChanged<ThinkingLevel> onThinkingLevelChanged;
@@ -106,6 +110,7 @@ class ChatInputWidget extends StatefulWidget {
     this.onShowImageGenerationDialog,
     this.onShowTranslationDialog,
     this.onSpeakCall,
+    this.onStopGenerating,
     required this.thinkingLevel,
     required this.onThinkingLevelChanged,
     this.quickActionsKey,
@@ -738,6 +743,15 @@ class _ChatInputWidgetState extends State<ChatInputWidget> {
             icon: Icons.keyboard_alt_outlined,
             onTap: widget.onToggleInputMode,
             tooltip: AppLocalizations.of(context)!.switchToKeyboard,
+            size: buttonSize,
+          );
+        } else if (widget.isSending && widget.onStopGenerating != null) {
+          // Plan C1 (3.2): mid-response the trailing control turns into a
+          // stop button; the partial answer is kept and persisted.
+          trailingControl = _buildComposerControl(
+            icon: Icons.stop_rounded,
+            onTap: widget.onStopGenerating,
+            tooltip: AppLocalizations.of(context)!.stopTooltip,
             size: buttonSize,
           );
         } else if (hasDraft) {

@@ -47,6 +47,30 @@ void main() {
               message_type INTEGER DEFAULT 0
             )
           ''');
+          // Mirrors the service's v23 tombstone table (schema kept in
+          // DatabaseService._createMessageDeletionTombstonesTable).
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS message_deletion_tombstones(
+              client_id TEXT PRIMARY KEY,
+              server_id TEXT,
+              deleted_at TEXT NOT NULL
+            )
+          ''');
+          // Mirrors DatabaseService._createSyncOutboxTable so
+          // removeMessageSyncOperations can be exercised.
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS sync_outbox(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              entity_type TEXT NOT NULL,
+              operation TEXT NOT NULL,
+              local_id INTEGER NOT NULL,
+              attempts INTEGER NOT NULL DEFAULT 0,
+              created_at TEXT NOT NULL,
+              next_attempt_at TEXT,
+              last_error TEXT,
+              UNIQUE(entity_type, operation, local_id)
+            )
+          ''');
         },
       ),
     );
@@ -190,6 +214,120 @@ void main() {
       await DatabaseService().deleteChatMessageById(third);
 
       expect(await remainingIds(), [second]);
+    });
+  });
+
+  group('deletion tombstone ledger', () {
+    test('records and returns tombstoned ids, upserting on re-record',
+        () async {
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-a',
+        serverId: null,
+      );
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-b',
+        serverId: 'uuid-b',
+      );
+      // Re-record fills in the previously unknown server id without
+      // duplicating the row (ConflictAlgorithm.replace).
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-a',
+        serverId: 'uuid-a',
+      );
+
+      final ids = await DatabaseService().getTombstonedMessageIds();
+      expect(ids.clientIds, {'client-a', 'client-b'});
+      expect(ids.serverIds, {'uuid-a', 'uuid-b'});
+
+      final rows = await db.query('message_deletion_tombstones');
+      expect(rows.length, 2);
+    });
+
+    test('pending deletions come back oldest first', () async {
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-newer',
+        serverId: 'uuid-newer',
+      );
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-older',
+        serverId: 'uuid-older',
+      );
+      // Backdate both deletes so the asserted order does not depend on
+      // sub-millisecond wall time between the two inserts above.
+      Future<void> backdate(String clientId, String at) => db.update(
+            'message_deletion_tombstones',
+            {'deleted_at': at},
+            where: 'client_id = ?',
+            whereArgs: [clientId],
+          ).then((_) {});
+      await backdate('client-newer', '2026-01-02T00:00:00.000Z');
+      await backdate('client-older', '2026-01-01T00:00:00.000Z');
+
+      final pending =
+          await DatabaseService().getPendingMessageDeletions(limit: 10);
+      expect(
+        pending.map((entry) => entry['client_id']),
+        ['client-older', 'client-newer'],
+      );
+    });
+
+    test('clearing removes only the named tombstone', () async {
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-a',
+        serverId: 'uuid-a',
+      );
+      await DatabaseService().recordMessageDeletion(
+        clientId: 'client-b',
+        serverId: 'uuid-b',
+      );
+
+      await DatabaseService().clearMessageDeletion('client-a');
+
+      final ids = await DatabaseService().getTombstonedMessageIds();
+      expect(ids.clientIds, {'client-b'});
+      expect(ids.serverIds, {'uuid-b'});
+    });
+  });
+
+  group('removeMessageSyncOperations', () {
+    test('drops only queued message operations for the deleted row',
+        () async {
+      final doomed = await insertMessage(
+        message: 'doomed',
+        timestamp: '2026-01-01T08:00:00.000',
+        profileId: 1,
+        conversationId: 10,
+      );
+      final kept = await insertMessage(
+        message: 'kept',
+        timestamp: '2026-01-02T08:00:00.000',
+        profileId: 1,
+        conversationId: 10,
+      );
+      Future<int> enqueue(int localId, String entity, String op) => db.insert(
+            'sync_outbox',
+            {
+              'entity_type': entity,
+              'operation': op,
+              'local_id': localId,
+              'created_at': '2026-01-01T00:00:00.000Z',
+            },
+          );
+
+      await enqueue(doomed, 'message', 'upsert');
+      await enqueue(kept, 'message', 'upsert');
+      await enqueue(doomed, 'conversation', 'upsert');
+
+      await DatabaseService().removeMessageSyncOperations(doomed);
+
+      final rows = await db.query('sync_outbox', orderBy: 'id');
+      expect(rows.length, 2);
+      expect(
+        rows.every((row) =>
+            !(row['entity_type'] == 'message' &&
+                row['local_id'] == doomed)),
+        isTrue,
+      );
     });
   });
 }

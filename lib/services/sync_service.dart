@@ -346,6 +346,120 @@ class SyncService {
 
       if (operations.length < _pageSize) break;
     }
+
+    // The outbox only carries message upserts; deletions are replayed from
+    // the tombstone table instead (see deleteMessage).
+    await _replayMessageDeletions();
+  }
+
+  /// Retries pending message deletions and clears each tombstone only
+  /// after the server copy is confirmed gone. Pending tombstones keep
+  /// suppressing the pull path in the meantime.
+  Future<void> _replayMessageDeletions() async {
+    if (!_hasActiveUserContext) return;
+    final pending = await _database.getPendingMessageDeletions();
+    for (final entry in pending) {
+      if (!_hasActiveUserContext) return;
+      final clientId = entry['client_id']! as String;
+      final confirmed = await _confirmRemoteMessageDeleted(
+        serverId: entry['server_id'] as String?,
+        clientId: clientId,
+      );
+      if (confirmed) {
+        await _database.clearMessageDeletion(clientId);
+      }
+    }
+  }
+
+  /// Hard-deletes the server row (by uuid when known, otherwise by
+  /// client_id) and confirms absence with a follow-up read.
+  ///
+  /// The follow-up read matters: with select allowed but the owner-delete
+  /// policy missing (migration not yet deployed), PostgREST reports a
+  /// successful delete affecting zero rows while the row remains readable.
+  /// Reading it back distinguishes "gone" from "not authorized yet", so a
+  /// tombstone is never cleared while the server could still serve the
+  /// message back.
+  Future<bool> _confirmRemoteMessageDeleted({
+    String? serverId,
+    required String clientId,
+  }) async {
+    try {
+      final deleteQuery = serverId != null
+          ? _supabase.client.from('messages').delete().eq('id', serverId)
+          : _supabase.client
+              .from('messages')
+              .delete()
+              .eq('client_id', clientId);
+      await deleteQuery;
+      final probe = serverId != null
+          ? _supabase.client
+              .from('messages')
+              .select('id')
+              .eq('id', serverId)
+          : _supabase.client
+              .from('messages')
+              .select('id')
+              .eq('client_id', clientId);
+      final remaining = await probe.maybeSingle();
+      if (remaining == null) return true;
+      debugPrint(
+        '[SyncService] Message delete not yet authorized server-side '
+        '(client_id=$clientId); tombstone stays pending',
+      );
+      return false;
+    } catch (error) {
+      debugPrint('[SyncService] Remote message delete attempt failed: $error');
+      return false;
+    }
+  }
+
+  /// The single owner of user-initiated message deletion (2.0.7 hotfix,
+  /// plan commit 0.2); mirrors deleteConversation's shape.
+  ///
+  /// Policy — tombstone-and-replay with confirmation:
+  /// 1. Ensure the message has a client_id (its cross-device identity).
+  /// 2. Attempt the server hard delete when this device knows the server
+  ///    uuid and a signed-in user context exists.
+  /// 3. Record the tombstone unless the remote row is already confirmed
+  ///    gone, then drop queued upserts, the id mapping, and the local row.
+  ///
+  /// While a tombstone stands, pull/merge refuses to re-download the
+  /// message (see _downloadConversationMessages), so a local delete is
+  /// durable on this device; the sync worker retries server-side
+  /// propagation every cycle (see _replayMessageDeletions).
+  ///
+  /// UNVERIFIED until deployment: propagation requires the owner-delete
+  /// RLS policy (migration 20260907000000). Until it ships, the server
+  /// keeps the row, tombstones keep it hidden here, and other devices
+  /// still show it; the account-deletion purge covers server-side removal
+  /// either way.
+  Future<bool> deleteMessage(ChatMessage message) async {
+    final id = message.id;
+    if (id == null) return false;
+    try {
+      final clientId = await _database.ensureMessageClientId(id);
+      final serverId = _idMapping.getMessageUUID(id);
+      var remoteGone = false;
+      if (serverId != null && _hasActiveUserContext) {
+        remoteGone = await _confirmRemoteMessageDeleted(
+          serverId: serverId,
+          clientId: clientId,
+        );
+      }
+      if (!remoteGone) {
+        await _database.recordMessageDeletion(
+          clientId: clientId,
+          serverId: serverId,
+        );
+      }
+      await _database.removeMessageSyncOperations(id);
+      await _idMapping.removeMessageMappings([id]);
+      return await _database.deleteChatMessageById(id) > 0;
+    } catch (error) {
+      debugPrint('[SyncService] Message deletion failed: $error');
+      return false;
+    }
   }
 
   Future<void> _uploadLegacyLocalData() async {
@@ -602,11 +716,19 @@ class SyncService {
       );
     });
 
+    final tombstoned = await _database.getTombstonedMessageIds();
     final identityClaims = <_LegacyMessageIdentityClaim>[];
     for (final remote in messages) {
       if (!_hasActiveUserContext) return;
       final uuid = remote['id']! as String;
       final clientId = remote['client_id'] as String?;
+      if ((clientId != null && tombstoned.clientIds.contains(clientId)) ||
+          tombstoned.serverIds.contains(uuid)) {
+        // Deleted on this device; the server still serves it until the
+        // replayed hard delete is confirmed. Suppression keeps it gone
+        // here and _replayMessageDeletions works the server copy away.
+        continue;
+      }
       ChatMessage? existing;
       if (clientId != null && clientId.isNotEmpty) {
         existing = await _database.getChatMessageByClientId(clientId);

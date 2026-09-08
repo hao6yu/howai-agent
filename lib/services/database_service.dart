@@ -123,7 +123,7 @@ class DatabaseService {
     final path = join(await getDatabasesPath(), _databaseName);
     final db = await openDatabase(
       path,
-      version: 22,
+      version: 23,
       onCreate: _createDb,
       onUpgrade: _onUpgrade,
       onConfigure: (db) async {
@@ -179,6 +179,7 @@ class DatabaseService {
 
     await _createSyncOutboxTable(db);
     await _createSyncOutboxQuarantineTable(db);
+    await _createMessageDeletionTombstonesTable(db);
 
     // Create conversations table
     await db.execute('''
@@ -484,6 +485,10 @@ class DatabaseService {
       ''');
     }
 
+    if (oldVersion < 23) {
+      await _createMessageDeletionTombstonesTable(db);
+    }
+
     // Add avatarPath and createdAt columns if missing
     final columns = await db.rawQuery("PRAGMA table_info(profiles)");
     final hasAvatarPath = columns.any((col) => col['name'] == 'avatarPath');
@@ -593,6 +598,32 @@ class DatabaseService {
     await db.execute('''
       CREATE INDEX IF NOT EXISTS idx_sync_outbox_quarantine_created
       ON sync_outbox_quarantine(quarantined_at DESC)
+    ''');
+  }
+
+  /// Durable record of user-initiated message deletions (schema v23).
+  ///
+  /// Deletion semantics for messages, introduced with the 2.0.7 hotfix:
+  /// - A delete is recorded here before the local row goes away, keyed by
+  ///   the message's `client_id` (its cross-device identity), with the
+  ///   server UUID when this device already knows it.
+  /// - The pull/merge path skips any remote message present in this table,
+  ///   so a deleted message can never resurrect on this device.
+  /// - While a record exists, the server copy is not yet confirmed gone;
+  ///   the sync worker retries a remote hard delete (which requires the
+  ///   owner-delete RLS policy, migration 20260907000000). A record is
+  ///   cleared only once the remote row is confirmed absent.
+  ///
+  /// Replaces the pre-2.0.7 behaviour where a local delete was invisible to
+  /// sync: the row vanished locally, stayed live on the server, and the
+  /// next merge re-downloaded it.
+  Future<void> _createMessageDeletionTombstonesTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS message_deletion_tombstones(
+        client_id TEXT PRIMARY KEY,
+        server_id TEXT,
+        deleted_at TEXT NOT NULL
+      )
     ''');
   }
 
@@ -1345,6 +1376,79 @@ class DatabaseService {
       'chat_messages',
       where: 'id = ?',
       whereArgs: [id],
+    );
+  }
+
+  /// Records message-delete intent before the row disappears (see
+  /// `_createMessageDeletionTombstonesTable`). Upserts, so a retry can
+  /// fill in a server id that was unknown at first attempt.
+  Future<void> recordMessageDeletion({
+    required String clientId,
+    String? serverId,
+  }) async {
+    final db = await database;
+    await db.insert(
+      'message_deletion_tombstones',
+      <String, Object?>{
+        'client_id': clientId,
+        'server_id': serverId,
+        'deleted_at': DateTime.now().toUtc().toIso8601String(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// Oldest-first pending deletions for the sync worker's replay pass.
+  Future<List<Map<String, Object?>>> getPendingMessageDeletions({
+    int limit = 50,
+  }) async {
+    final db = await database;
+    return await db.query(
+      'message_deletion_tombstones',
+      orderBy: 'deleted_at',
+      limit: limit,
+    );
+  }
+
+  /// Identities pending delete propagation. The pull/merge path skips any
+  /// remote message matching either set, which is what makes a local delete
+  /// durable while the server copy awaits confirmation. Server (uuid) ids
+  /// are checked for remote rows predating client_id backfill.
+  Future<({Set<String> clientIds, Set<String> serverIds})>
+      getTombstonedMessageIds() async {
+    final db = await database;
+    final rows = await db.query(
+      'message_deletion_tombstones',
+      columns: const ['client_id', 'server_id'],
+    );
+    return (
+      clientIds: {
+        for (final row in rows) row['client_id']! as String,
+      },
+      serverIds: {
+        for (final row in rows)
+          if (row['server_id'] != null) row['server_id']! as String,
+      },
+    );
+  }
+
+  Future<void> clearMessageDeletion(String clientId) async {
+    final db = await database;
+    await db.delete(
+      'message_deletion_tombstones',
+      where: 'client_id = ?',
+      whereArgs: [clientId],
+    );
+  }
+
+  /// Drops queued upserts for a message being deleted, so the outbox does
+  /// not later upload (or quarantine) a row the user already deleted.
+  Future<void> removeMessageSyncOperations(int localMessageId) async {
+    final db = await database;
+    await db.delete(
+      'sync_outbox',
+      where: "entity_type = 'message' AND local_id = ?",
+      whereArgs: [localMessageId],
     );
   }
 

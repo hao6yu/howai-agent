@@ -3550,9 +3550,12 @@ class _AiChatScreenState extends State<AiChatScreen>
       _messages.remove(message);
     });
     if (message.id != null) {
-      // Single-row delete by primary key. The previous implementation here
-      // deleted every message before this timestamp for the whole profile.
-      await _databaseService.deleteChatMessageById(message.id!);
+      // SyncService.deleteMessage is the single owner of deletion: local
+      // single-row delete plus tombstone bookkeeping (plan commit 0.2).
+      // Pre-2.0.7 this call site deleted every message before this
+      // timestamp for the whole profile, and sync resurrected the server
+      // rows afterward.
+      await _databaseService.syncService.deleteMessage(message);
     }
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     ScaffoldMessenger.of(context).showSnackBar(

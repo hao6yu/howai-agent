@@ -57,6 +57,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateProfile => '更新资料';
 
   @override
+  String get edit => '编辑';
+
+  @override
   String get delete => '删除';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translate => '翻译';
+
+  @override
+  String get automationsTitle => '自动化';
+
+  @override
+  String get refreshTooltip => '刷新';
+
+  @override
+  String get actionsWaitingForReview => '等待审核';
+
+  @override
+  String get actionsUpcoming => '即将到来';
+
+  @override
+  String get actionsPaused => '已暂停';
+
+  @override
+  String get actionsCompleted => '已完成';
+
+  @override
+  String automationNextRun(Object time) {
+    return '下次运行：$time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return '上次安排：$time';
+  }
+
+  @override
+  String get automationOptionsTooltip => '自动化选项';
+
+  @override
+  String get actionRunNow => '立即运行';
+
+  @override
+  String get actionSkipNext => '跳过下一次';
+
+  @override
+  String get actionComplete => '完成';
+
+  @override
+  String get actionSnooze => '小睡…';
+
+  @override
+  String get actionDismissed => '操作已忽略。';
+
+  @override
+  String get deliveryNoDevices => '通知未能送达，因为没有注册的设备。';
+
+  @override
+  String get deliveryFailed => '最后一条通知未能送达。';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return '小睡「$name」';
+  }
+
+  @override
+  String get snoozeSheetHint => '您仍需确认准确的新时间。';
+
+  @override
+  String get snoozeTenMinutes => '10 分钟后';
+
+  @override
+  String get snoozeOneHour => '1 小时后';
+
+  @override
+  String get snoozeTonight => '今晚';
+
+  @override
+  String get snoozeTomorrowMorning => '明天早上';
+
+  @override
+  String get noAutomationsTitle => '暂无自动化';
+
+  @override
+  String get noAutomationsBody => '向 HowAI 请求提醒或简报，审核后才会上线。';
+
+  @override
+  String get createInChat => '在聊天中创建';
+
+  @override
+  String get createAnotherInChat => '在聊天中再创建一个';
+
+  @override
+  String get backToChat => '返回聊天';
+
+  @override
+  String get automationsBetaTitle => '自动化处于内部测试';
+
+  @override
+  String get automationsBetaBody => '使用已启用的测试账号登录即可创建和管理自动化。';
+
+  @override
+  String get pushDisabledTitle => '通知已关闭';
+
+  @override
+  String get pushBannerTitle => '在此设备上接收自动化提醒';
+
+  @override
+  String get pushBannerBody => '允许 HowAI 在自动化就绪时通知您。';
+
+  @override
+  String get enableAction => '启用';
 
   @override
   String get editMessage => '编辑消息';
@@ -3149,6 +3257,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get updateProfile => '更新檔案';
 
   @override
+  String get edit => '編輯';
+
+  @override
   String get delete => '刪除';
 
   @override
@@ -3159,6 +3270,111 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get translate => '翻譯';
+
+  @override
+  String get automationsTitle => '自動化';
+
+  @override
+  String get refreshTooltip => '重新整理';
+
+  @override
+  String get actionsWaitingForReview => '等待審核';
+
+  @override
+  String get actionsUpcoming => '即將到來';
+
+  @override
+  String get actionsPaused => '已暫停';
+
+  @override
+  String get actionsCompleted => '已完成';
+
+  @override
+  String automationNextRun(Object time) {
+    return '下次執行：$time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return '上次排程：$time';
+  }
+
+  @override
+  String get automationOptionsTooltip => '自動化選項';
+
+  @override
+  String get actionRunNow => '立即執行';
+
+  @override
+  String get actionSkipNext => '跳過下一次';
+
+  @override
+  String get actionComplete => '完成';
+
+  @override
+  String get actionSnooze => '小睡…';
+
+  @override
+  String get actionDismissed => '操作已忽略。';
+
+  @override
+  String get deliveryNoDevices => '通知未能送達，因為沒有註冊的裝置。';
+
+  @override
+  String get deliveryFailed => '最後一則通知未能送達。';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return '小睡「$name」';
+  }
+
+  @override
+  String get snoozeSheetHint => '您仍需確認準確的新時間。';
+
+  @override
+  String get snoozeTenMinutes => '10 分鐘後';
+
+  @override
+  String get snoozeOneHour => '1 小時後';
+
+  @override
+  String get snoozeTonight => '今晚';
+
+  @override
+  String get snoozeTomorrowMorning => '明天早上';
+
+  @override
+  String get noAutomationsTitle => '尚無自動化';
+
+  @override
+  String get noAutomationsBody => '向 HowAI 請求提醒或簡報，審核後才會啟用。';
+
+  @override
+  String get createInChat => '在對話中建立';
+
+  @override
+  String get createAnotherInChat => '在對話中再建立一個';
+
+  @override
+  String get backToChat => '返回對話';
+
+  @override
+  String get automationsBetaTitle => '自動化處於內部測試';
+
+  @override
+  String get automationsBetaBody => '使用已啟用的測試帳號登入即可建立和管理自動化。';
+
+  @override
+  String get pushDisabledTitle => '通知已關閉';
+
+  @override
+  String get pushBannerTitle => '在此裝置上接收自動化提醒';
+
+  @override
+  String get pushBannerBody => '允許 HowAI 在自動化就緒時通知您。';
+
+  @override
+  String get enableAction => '啟用';
 
   @override
   String get editMessage => '編輯訊息';

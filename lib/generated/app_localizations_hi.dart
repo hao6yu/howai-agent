@@ -57,6 +57,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get updateProfile => 'प्रोफाइल अपडेट करें';
 
   @override
+  String get edit => 'संपादित करें';
+
+  @override
   String get delete => 'हटाएँ';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get translate => 'अनुवाद करें';
+
+  @override
+  String get automationsTitle => 'स्वचालन';
+
+  @override
+  String get refreshTooltip => 'रिफ़्रेश करें';
+
+  @override
+  String get actionsWaitingForReview => 'समीक्षा की प्रतीक्षा';
+
+  @override
+  String get actionsUpcoming => 'आगामी';
+
+  @override
+  String get actionsPaused => 'रोके गए';
+
+  @override
+  String get actionsCompleted => 'पूरे हुए';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'अगला: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'अंतिम अनुसूची: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'स्वचालन विकल्प';
+
+  @override
+  String get actionRunNow => 'अभी चलाएँ';
+
+  @override
+  String get actionSkipNext => 'अगला छोड़ें';
+
+  @override
+  String get actionComplete => 'पूरा करें';
+
+  @override
+  String get actionSnooze => 'स्नूज़…';
+
+  @override
+  String get actionDismissed => 'कार्रवाई खारिज की गई।';
+
+  @override
+  String get deliveryNoDevices => 'सूचना नहीं भेजी जा सकी क्योंकि कोई डिवाइस पंजीकृत नहीं था।';
+
+  @override
+  String get deliveryFailed => 'अंतिम सूचना नहीं भेजी जा सकी।';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return '$name के लिए स्नूज़';
+  }
+
+  @override
+  String get snoozeSheetHint => 'आप फिर भी नया सटीक समय पुष्टि करेंगे।';
+
+  @override
+  String get snoozeTenMinutes => '10 मिनट में';
+
+  @override
+  String get snoozeOneHour => '1 घंटे में';
+
+  @override
+  String get snoozeTonight => 'आज रात';
+
+  @override
+  String get snoozeTomorrowMorning => 'कल सुबह';
+
+  @override
+  String get noAutomationsTitle => 'अभी तक कोई स्वचालन नहीं';
+
+  @override
+  String get noAutomationsBody => 'HowAI से रिमाइंडर या ब्रीफिंग माँगें, और सक्रिय होने से पहले उसकी समीक्षा करें।';
+
+  @override
+  String get createInChat => 'चैट में बनाएँ';
+
+  @override
+  String get createAnotherInChat => 'चैट में एक और बनाना';
+
+  @override
+  String get backToChat => 'चैट पर वापस जाएँ';
+
+  @override
+  String get automationsBetaTitle => 'स्वचालन आंतरिक बीटा में है';
+
+  @override
+  String get automationsBetaBody => 'स्वचालन बनाने और प्रबंधित करने के लिए सक्षम परीक्षण खाते से साइन इन करें।';
+
+  @override
+  String get pushDisabledTitle => 'सूचनाएँ बंद हैं';
+
+  @override
+  String get pushBannerTitle => 'इस डिवाइस पर स्वचालन अलर्ट पाएँ';
+
+  @override
+  String get pushBannerBody => 'HowAI को स्वचालन तैयार होने पर सूचना देने की अनुमति दें।';
+
+  @override
+  String get enableAction => 'सक्रिय करें';
 
   @override
   String get editMessage => 'संदेश संपादित करें';

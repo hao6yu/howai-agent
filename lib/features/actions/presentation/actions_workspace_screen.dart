@@ -8,6 +8,7 @@ import '../../../models/generated_automation.dart';
 import '../../../models/reminder.dart';
 import '../../../providers/reminder_provider.dart';
 import '../../../providers/push_notification_provider.dart';
+import '../../../generated/app_localizations.dart';
 import 'action_approval_card.dart';
 import 'automation_edit_dialog.dart';
 import 'generated_automation_edit_dialog.dart';
@@ -28,16 +29,39 @@ enum _ReminderMenuAction {
 /// the manual picker stays simple and the model path ("snooze until
 /// tomorrow at 9" via `reminders_snooze`) stays authoritative.
 @visibleForTesting
+enum SnoozeKind { tenMinutes, oneHour, tonight, tomorrowMorning }
+
+@visibleForTesting
 class SnoozeOption {
   const SnoozeOption({
+    required this.kind,
     required this.label,
     required this.minutes,
     required this.target,
   });
 
+  /// Stable identity used to pick the localized label at render time, so
+  /// the pure minute-math builder below stays free of BuildContext.
+  final SnoozeKind kind;
+
+  /// Canonical English label. Retained for the existing minute-math test and
+  /// as a stable identity; the sheet renders the localized label via [kind].
   final String label;
   final int minutes;
   final DateTime target;
+}
+
+String snoozeKindLabel(AppLocalizations l10n, SnoozeKind kind) {
+  switch (kind) {
+    case SnoozeKind.tenMinutes:
+      return l10n.snoozeTenMinutes;
+    case SnoozeKind.oneHour:
+      return l10n.snoozeOneHour;
+    case SnoozeKind.tonight:
+      return l10n.snoozeTonight;
+    case SnoozeKind.tomorrowMorning:
+      return l10n.snoozeTomorrowMorning;
+  }
 }
 
 @visibleForTesting
@@ -52,11 +76,13 @@ List<SnoozeOption> buildSnoozeOptions(DateTime now) {
 
   final options = <SnoozeOption>[
     SnoozeOption(
+      kind: SnoozeKind.tenMinutes,
       label: 'In 10 minutes',
       minutes: 10,
       target: now.add(const Duration(minutes: 10)),
     ),
     SnoozeOption(
+      kind: SnoozeKind.oneHour,
       label: 'In 1 hour',
       minutes: 60,
       target: now.add(const Duration(hours: 1)),
@@ -66,6 +92,7 @@ List<SnoozeOption> buildSnoozeOptions(DateTime now) {
     final tonight = DateTime(now.year, now.month, now.day, 21);
     options.add(
       SnoozeOption(
+        kind: SnoozeKind.tonight,
         label: 'Tonight',
         minutes: minutesUntil(tonight),
         target: tonight,
@@ -75,6 +102,7 @@ List<SnoozeOption> buildSnoozeOptions(DateTime now) {
   final tomorrowMorning = DateTime(now.year, now.month, now.day + 1, 9);
   options.add(
     SnoozeOption(
+      kind: SnoozeKind.tomorrowMorning,
       label: 'Tomorrow morning',
       minutes: minutesUntil(tomorrowMorning),
       target: tomorrowMorning,
@@ -117,14 +145,15 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Automations'),
+        title: Text(l10n.automationsTitle),
         actions: [
           Consumer<ReminderProvider>(
             builder: (context, provider, _) => provider.isAvailable
                 ? IconButton(
-                    tooltip: 'Refresh',
+                    tooltip: l10n.refreshTooltip,
                     onPressed: provider.refresh,
                     icon: const Icon(Icons.refresh_rounded),
                   )
@@ -195,7 +224,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   _ErrorBanner(message: provider.errorMessage!),
                 if (provider.pendingProposals.isNotEmpty) ...[
                   _SectionTitle(
-                    title: 'Waiting for review',
+                    title: l10n.actionsWaitingForReview,
                     count: provider.pendingProposals.length,
                   ),
                   ...provider.pendingProposals.map(
@@ -226,7 +255,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                 else ...[
                   if (upcomingEntries.isNotEmpty) ...[
                     _SectionTitle(
-                      title: 'Upcoming',
+                      title: l10n.actionsUpcoming,
                       count: upcomingEntries.length,
                     ),
                     ...upcomingEntries.map(
@@ -236,7 +265,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   if (pausedEntries.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     _SectionTitle(
-                      title: 'Paused',
+                      title: l10n.actionsPaused,
                       count: pausedEntries.length,
                     ),
                     ...pausedEntries.map(
@@ -246,7 +275,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   if (completedEntries.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     _SectionTitle(
-                      title: 'Completed',
+                      title: l10n.actionsCompleted,
                       count: completedEntries.length,
                     ),
                     ...completedEntries.map(
@@ -257,7 +286,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   OutlinedButton.icon(
                     onPressed: widget.onCreateInChat,
                     icon: const Icon(Icons.chat_bubble_outline_rounded),
-                    label: const Text('Create another in Chat'),
+                    label: Text(l10n.createAnotherInChat),
                   ),
                 ],
               ],
@@ -279,6 +308,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
     ReminderProvider provider,
     GeneratedAutomation automation,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isCompleted =
         automation.status == GeneratedAutomationStatus.completed;
@@ -322,7 +352,9 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${isCompleted ? 'Last scheduled' : 'Next'} $date',
+                    isCompleted
+                        ? l10n.automationLastRun(date)
+                        : l10n.automationNextRun(date),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -344,7 +376,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
               ),
             ),
             PopupMenuButton<_GeneratedAutomationMenuAction>(
-              tooltip: 'Automation options',
+              tooltip: l10n.automationOptionsTooltip,
               onSelected: (action) =>
                   _handleAutomationMenuAction(provider, automation, action),
               itemBuilder: (_) => _automationMenuItems(automation),
@@ -358,31 +390,32 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
   List<PopupMenuEntry<_GeneratedAutomationMenuAction>> _automationMenuItems(
     GeneratedAutomation automation,
   ) {
+    final l10n = AppLocalizations.of(context)!;
     return [
       if (automation.status != GeneratedAutomationStatus.completed)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _GeneratedAutomationMenuAction.edit,
-          child: Text('Edit'),
+          child: Text(l10n.edit),
         ),
       if (automation.status != GeneratedAutomationStatus.completed)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _GeneratedAutomationMenuAction.runNow,
-          child: Text('Run now'),
+          child: Text(l10n.actionRunNow),
         ),
       if (automation.status == GeneratedAutomationStatus.active)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _GeneratedAutomationMenuAction.pause,
-          child: Text('Pause'),
+          child: Text(l10n.pause),
         ),
       if (automation.status == GeneratedAutomationStatus.paused)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _GeneratedAutomationMenuAction.resume,
-          child: Text('Resume'),
+          child: Text(l10n.resume),
         ),
       const PopupMenuDivider(),
-      const PopupMenuItem(
+      PopupMenuItem(
         value: _GeneratedAutomationMenuAction.delete,
-        child: Text('Delete'),
+        child: Text(l10n.delete),
       ),
     ];
   }
@@ -465,6 +498,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
   }
 
   Widget _reminderCard(ReminderProvider provider, Reminder reminder) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isCompleted = reminder.status == ReminderStatus.completed;
     final date =
@@ -503,7 +537,9 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${isCompleted ? 'Last scheduled' : 'Next'} $date',
+                    isCompleted
+                        ? l10n.automationLastRun(date)
+                        : l10n.automationNextRun(date),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -525,8 +561,8 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
                     const SizedBox(height: 8),
                     Text(
                       reminder.lastDeliveryStatus == 'no_devices'
-                          ? 'Notification was not delivered because no device was registered.'
-                          : 'The last notification could not be delivered.',
+                          ? l10n.deliveryNoDevices
+                          : l10n.deliveryFailed,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.error,
                         fontWeight: FontWeight.w600,
@@ -537,7 +573,7 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
               ),
             ),
             PopupMenuButton<_ReminderMenuAction>(
-              tooltip: 'Automation options',
+              tooltip: l10n.automationOptionsTooltip,
               onSelected: (action) =>
                   _handleMenuAction(provider, reminder, action),
               itemBuilder: (_) => _menuItems(reminder),
@@ -549,45 +585,47 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
   }
 
   List<PopupMenuEntry<_ReminderMenuAction>> _menuItems(Reminder reminder) {
+    final l10n = AppLocalizations.of(context)!;
     return [
       if (reminder.status != ReminderStatus.completed)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReminderMenuAction.edit,
-          child: Text('Edit'),
+          child: Text(l10n.edit),
         ),
       if (reminder.status == ReminderStatus.active) ...[
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReminderMenuAction.snooze,
-          child: Text('Snooze…'),
+          child: Text(l10n.actionSnooze),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReminderMenuAction.pause,
-          child: Text('Pause'),
+          child: Text(l10n.pause),
         ),
         if (reminder.isRecurring)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: _ReminderMenuAction.skipNext,
-            child: Text('Skip next'),
+            child: Text(l10n.actionSkipNext),
           ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReminderMenuAction.complete,
-          child: Text('Complete'),
+          child: Text(l10n.actionComplete),
         ),
       ],
       if (reminder.status == ReminderStatus.paused)
-        const PopupMenuItem(
+        PopupMenuItem(
           value: _ReminderMenuAction.resume,
-          child: Text('Resume'),
+          child: Text(l10n.resume),
         ),
       const PopupMenuDivider(),
-      const PopupMenuItem(
+      PopupMenuItem(
         value: _ReminderMenuAction.delete,
-        child: Text('Delete'),
+        child: Text(l10n.delete),
       ),
     ];
   }
 
   Future<int?> _pickSnoozeMinutes(Reminder reminder) async {
+    final l10n = AppLocalizations.of(context)!;
     final options = buildSnoozeOptions(DateTime.now());
     final timeFormat = DateFormat.jm();
     final selected = await showModalBottomSheet<SnoozeOption>(
@@ -597,13 +635,13 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: Text('Snooze "${reminder.title}"'),
-              subtitle: const Text('You still confirm the exact new time.'),
+              title: Text(l10n.snoozeSheetTitle(reminder.title)),
+              subtitle: Text(l10n.snoozeSheetHint),
             ),
             for (final option in options)
               ListTile(
                 leading: const Icon(Icons.snooze_outlined),
-                title: Text(option.label),
+                title: Text(snoozeKindLabel(l10n, option.kind)),
                 subtitle: Text(timeFormat.format(option.target)),
                 onTap: () => Navigator.of(sheetContext).pop(option),
               ),
@@ -717,7 +755,8 @@ class _ActionsWorkspaceScreenState extends State<ActionsWorkspaceScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result?.displayMessage ?? 'Action dismissed.',
+            result?.displayMessage ??
+                AppLocalizations.of(context)!.actionDismissed,
           ),
         ),
       );
@@ -770,7 +809,12 @@ class _ActionApprovalDialogState extends State<_ActionApprovalDialog> {
       if (!mounted) return;
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result?.displayMessage ?? 'Action dismissed.')),
+        SnackBar(
+          content: Text(
+            result?.displayMessage ??
+                AppLocalizations.of(context)!.actionDismissed,
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) return;
@@ -839,21 +883,21 @@ class _EmptyActions extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'No automations yet',
+            AppLocalizations.of(context)!.noAutomationsTitle,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Ask HowAI for a reminder or briefing, then review it before anything is activated.',
+          Text(
+            AppLocalizations.of(context)!.noAutomationsBody,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
           FilledButton.icon(
             onPressed: onCreateInChat,
             icon: const Icon(Icons.chat_bubble_outline_rounded),
-            label: const Text('Create in Chat'),
+            label: Text(AppLocalizations.of(context)!.createInChat),
           ),
         ],
       ),
@@ -877,20 +921,20 @@ class _UnavailableState extends StatelessWidget {
             const Icon(Icons.lock_clock_outlined, size: 48),
             const SizedBox(height: 16),
             Text(
-              'Automations are in internal beta',
+              AppLocalizations.of(context)!.automationsBetaTitle,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Sign in with an enabled test account to create and manage automations.',
+            Text(
+              AppLocalizations.of(context)!.automationsBetaBody,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
             OutlinedButton(
               onPressed: onCreateInChat,
-              child: const Text('Back to Chat'),
+              child: Text(AppLocalizations.of(context)!.backToChat),
             ),
           ],
         ),
@@ -951,8 +995,8 @@ class _PushNotificationBanner extends StatelessWidget {
               children: [
                 Text(
                   provider.isDenied
-                      ? 'Notifications are off'
-                      : 'Get automation alerts on this device',
+                      ? AppLocalizations.of(context)!.pushDisabledTitle
+                      : AppLocalizations.of(context)!.pushBannerTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -960,7 +1004,7 @@ class _PushNotificationBanner extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   provider.errorMessage ??
-                      'Allow HowAI to notify you when an automation is ready.',
+                      AppLocalizations.of(context)!.pushBannerBody,
                   style: theme.textTheme.bodySmall,
                 ),
               ],
@@ -978,7 +1022,11 @@ class _PushNotificationBanner extends StatelessWidget {
                     dimension: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(provider.isDenied ? 'Settings' : 'Enable'),
+                : Text(
+                    provider.isDenied
+                        ? AppLocalizations.of(context)!.settings
+                        : AppLocalizations.of(context)!.enableAction,
+                  ),
           ),
         ],
       ),

@@ -57,6 +57,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateProfile => 'Обновить профиль';
 
   @override
+  String get edit => 'Изменить';
+
+  @override
   String get delete => 'Удалить';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get translate => 'Перевести';
+
+  @override
+  String get automationsTitle => 'Автоматизации';
+
+  @override
+  String get refreshTooltip => 'Обновить';
+
+  @override
+  String get actionsWaitingForReview => 'Ожидает проверки';
+
+  @override
+  String get actionsUpcoming => 'Предстоящие';
+
+  @override
+  String get actionsPaused => 'Приостановлены';
+
+  @override
+  String get actionsCompleted => 'Завершены';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Следующее: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Последнее расписание: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Параметры автоматизации';
+
+  @override
+  String get actionRunNow => 'Выполнить сейчас';
+
+  @override
+  String get actionSkipNext => 'Пропустить следующую';
+
+  @override
+  String get actionComplete => 'Завершить';
+
+  @override
+  String get actionSnooze => 'Отложить…';
+
+  @override
+  String get actionDismissed => 'Действие отклонено.';
+
+  @override
+  String get deliveryNoDevices => 'Уведомление не было доставлено, так как ни одно устройство не зарегистрировано.';
+
+  @override
+  String get deliveryFailed => 'Последнее уведомление не удалось доставить.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'Отложить «$name»';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Точное новое время по-прежнему подтверждаете вы.';
+
+  @override
+  String get snoozeTenMinutes => 'Через 10 минут';
+
+  @override
+  String get snoozeOneHour => 'Через 1 час';
+
+  @override
+  String get snoozeTonight => 'Сегодня вечером';
+
+  @override
+  String get snoozeTomorrowMorning => 'Завтра утром';
+
+  @override
+  String get noAutomationsTitle => 'Автоматизаций пока нет';
+
+  @override
+  String get noAutomationsBody => 'Попросите HowAI напоминание или брифинг — и проверьте его, прежде чем что-то активируется.';
+
+  @override
+  String get createInChat => 'Создать в чате';
+
+  @override
+  String get createAnotherInChat => 'Создать ещё в чате';
+
+  @override
+  String get backToChat => 'Вернуться в чат';
+
+  @override
+  String get automationsBetaTitle => 'Автоматизации во внутреннем бета-тесте';
+
+  @override
+  String get automationsBetaBody => 'Войдите под активированным тестовым аккаунтом, чтобы создавать и управлять автоматизациями.';
+
+  @override
+  String get pushDisabledTitle => 'Уведомления отключены';
+
+  @override
+  String get pushBannerTitle => 'Получайте оповещения об автоматизациях на этом устройстве';
+
+  @override
+  String get pushBannerBody => 'Разрешите HowAI уведомлять вас о готовности автоматизаций.';
+
+  @override
+  String get enableAction => 'Включить';
 
   @override
   String get editMessage => 'Редактировать сообщение';

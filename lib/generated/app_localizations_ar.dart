@@ -57,6 +57,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateProfile => 'تحديث الملف الشخصي';
 
   @override
+  String get edit => 'تحرير';
+
+  @override
   String get delete => 'حذف';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get translate => 'ترجمة';
+
+  @override
+  String get automationsTitle => 'أتمتة';
+
+  @override
+  String get refreshTooltip => 'تحديث';
+
+  @override
+  String get actionsWaitingForReview => 'بانتظار المراجعة';
+
+  @override
+  String get actionsUpcoming => 'قادمة';
+
+  @override
+  String get actionsPaused => 'متوقفة مؤقتًا';
+
+  @override
+  String get actionsCompleted => 'مكتملة';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'التالي: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'آخر موعد: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'خيارات الأتمتة';
+
+  @override
+  String get actionRunNow => 'تشغيل الآن';
+
+  @override
+  String get actionSkipNext => 'تخطي المرة القادمة';
+
+  @override
+  String get actionComplete => 'إكمال';
+
+  @override
+  String get actionSnooze => 'غفوة…';
+
+  @override
+  String get actionDismissed => 'تم تجاهل الإجراء.';
+
+  @override
+  String get deliveryNoDevices => 'لم يتم إرسال الإشعار لأنه لم يتم تسجيل أي جهاز.';
+
+  @override
+  String get deliveryFailed => 'تعذر إرسال الإشعار الأخير.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'غفوة «$name»';
+  }
+
+  @override
+  String get snoozeSheetHint => 'سيُطلب منك تأكيد الوقت الجديد بدقة.';
+
+  @override
+  String get snoozeTenMinutes => 'خلال 10 دقائق';
+
+  @override
+  String get snoozeOneHour => 'خلال ساعة';
+
+  @override
+  String get snoozeTonight => 'الليلة';
+
+  @override
+  String get snoozeTomorrowMorning => 'صباح الغد';
+
+  @override
+  String get noAutomationsTitle => 'لا توجد أتمتة بعد';
+
+  @override
+  String get noAutomationsBody => 'اطلب من HowAI تذكيرًا أو نشرة، ثم راجعها قبل تفعيل أي شيء.';
+
+  @override
+  String get createInChat => 'إنشاء في المحادثة';
+
+  @override
+  String get createAnotherInChat => 'إنشاء أخرى في المحادثة';
+
+  @override
+  String get backToChat => 'العودة إلى المحادثة';
+
+  @override
+  String get automationsBetaTitle => 'الأتمتة في تجربة داخلية';
+
+  @override
+  String get automationsBetaBody => 'سجّل الدخول بحساب تجريبي مفعّل لإنشاء الأتمتة وإدارتها.';
+
+  @override
+  String get pushDisabledTitle => 'الإشعارات متوقفة';
+
+  @override
+  String get pushBannerTitle => 'احصل على تنبيهات الأتمتة على هذا الجهاز';
+
+  @override
+  String get pushBannerBody => 'اسمح لـ HowAI بإشعارك عند جاهزية أي أتمتة.';
+
+  @override
+  String get enableAction => 'تفعيل';
 
   @override
   String get editMessage => 'تعديل الرسالة';

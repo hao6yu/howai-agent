@@ -57,6 +57,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get updateProfile => 'Perbarui Profil';
 
   @override
+  String get edit => 'Edit';
+
+  @override
   String get delete => 'Hapus';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get translate => 'Terjemahkan';
+
+  @override
+  String get automationsTitle => 'Otomasi';
+
+  @override
+  String get refreshTooltip => 'Muat ulang';
+
+  @override
+  String get actionsWaitingForReview => 'Menunggu tinjauan';
+
+  @override
+  String get actionsUpcoming => 'Akan datang';
+
+  @override
+  String get actionsPaused => 'Dijeda';
+
+  @override
+  String get actionsCompleted => 'Selesai';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Berikutnya: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Terakhir dijadwalkan: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Pilihan otomasi';
+
+  @override
+  String get actionRunNow => 'Jalankan sekarang';
+
+  @override
+  String get actionSkipNext => 'Lewati berikutnya';
+
+  @override
+  String get actionComplete => 'Selesaikan';
+
+  @override
+  String get actionSnooze => 'Tunda…';
+
+  @override
+  String get actionDismissed => 'Aksi diabaikan.';
+
+  @override
+  String get deliveryNoDevices => 'Notifikasi tidak terkirim karena tidak ada perangkat yang terdaftar.';
+
+  @override
+  String get deliveryFailed => 'Notifikasi terakhir tidak dapat dikirim.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'Tunda $name';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Anda tetap mengonfirmasi waktu baru yang pasti.';
+
+  @override
+  String get snoozeTenMinutes => 'Dalam 10 menit';
+
+  @override
+  String get snoozeOneHour => 'Dalam 1 jam';
+
+  @override
+  String get snoozeTonight => 'Malam ini';
+
+  @override
+  String get snoozeTomorrowMorning => 'Besok pagi';
+
+  @override
+  String get noAutomationsTitle => 'Belum ada otomasi';
+
+  @override
+  String get noAutomationsBody => 'Minta pengingat atau briefing ke HowAI, lalu tinjau sebelum apa pun diaktifkan.';
+
+  @override
+  String get createInChat => 'Buat di Chat';
+
+  @override
+  String get createAnotherInChat => 'Buat lagi di Chat';
+
+  @override
+  String get backToChat => 'Kembali ke Chat';
+
+  @override
+  String get automationsBetaTitle => 'Otomasi dalam beta internal';
+
+  @override
+  String get automationsBetaBody => 'Masuk dengan akun uji yang diaktifkan untuk membuat dan mengelola otomasi.';
+
+  @override
+  String get pushDisabledTitle => 'Notifikasi mati';
+
+  @override
+  String get pushBannerTitle => 'Dapatkan peringatan otomasi di perangkat ini';
+
+  @override
+  String get pushBannerBody => 'Izinkan HowAI memberi tahu Anda saat otomasi siap.';
+
+  @override
+  String get enableAction => 'Aktifkan';
 
   @override
   String get editMessage => 'Ubah pesan';

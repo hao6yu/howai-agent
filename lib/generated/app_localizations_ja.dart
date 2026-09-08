@@ -57,6 +57,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get updateProfile => 'プロフィールを更新';
 
   @override
+  String get edit => '編集';
+
+  @override
   String get delete => '削除';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get translate => '翻訳';
+
+  @override
+  String get automationsTitle => 'オートメーション';
+
+  @override
+  String get refreshTooltip => '更新';
+
+  @override
+  String get actionsWaitingForReview => '確認待ち';
+
+  @override
+  String get actionsUpcoming => '予定';
+
+  @override
+  String get actionsPaused => '一時停止中';
+
+  @override
+  String get actionsCompleted => '完了';
+
+  @override
+  String automationNextRun(Object time) {
+    return '次回: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return '最終予定: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'オートメーションのオプション';
+
+  @override
+  String get actionRunNow => '今実行';
+
+  @override
+  String get actionSkipNext => '次回をスキップ';
+
+  @override
+  String get actionComplete => '完了にする';
+
+  @override
+  String get actionSnooze => 'スヌーズ…';
+
+  @override
+  String get actionDismissed => '操作を中止했습니다。';
+
+  @override
+  String get deliveryNoDevices => '通知は配信されませんでした。登録済みデバイスがありません。';
+
+  @override
+  String get deliveryFailed => '最後のお知らせを配信できませんでした。';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return '「$name」をスヌーズ';
+  }
+
+  @override
+  String get snoozeSheetHint => '新しい正確な時間は引き続き確認されます。';
+
+  @override
+  String get snoozeTenMinutes => '10分後';
+
+  @override
+  String get snoozeOneHour => '1時間後';
+
+  @override
+  String get snoozeTonight => '今晩';
+
+  @override
+  String get snoozeTomorrowMorning => '明日の朝';
+
+  @override
+  String get noAutomationsTitle => 'オートメーションはまだありません';
+
+  @override
+  String get noAutomationsBody => 'HowAI にリマインダーやブリーフィングを依頼し、有効化前に内容を確認できます。';
+
+  @override
+  String get createInChat => 'チャットで作成';
+
+  @override
+  String get createAnotherInChat => 'チャットで新しく作成';
+
+  @override
+  String get backToChat => 'チャットに戻る';
+
+  @override
+  String get automationsBetaTitle => 'オートメーションは社内ベータです';
+
+  @override
+  String get automationsBetaBody => '有効なテストアカウントでサインインすると、オートメーションを作成・管理できます。';
+
+  @override
+  String get pushDisabledTitle => '通知がオフです';
+
+  @override
+  String get pushBannerTitle => 'このデバイスでオートメーションの通知を受け取る';
+
+  @override
+  String get pushBannerBody => 'HowAI がオートメーションの準備完了を通知できるように許可してください。';
+
+  @override
+  String get enableAction => '有効にする';
 
   @override
   String get editMessage => 'メッセージを編集';

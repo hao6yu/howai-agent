@@ -57,6 +57,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updateProfile => 'Atualizar Perfil';
 
   @override
+  String get edit => 'Editar';
+
+  @override
   String get delete => 'Eliminar';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get translate => 'Traduzir';
+
+  @override
+  String get automationsTitle => 'Automações';
+
+  @override
+  String get refreshTooltip => 'Atualizar';
+
+  @override
+  String get actionsWaitingForReview => 'Aguardando revisão';
+
+  @override
+  String get actionsUpcoming => 'Próximas';
+
+  @override
+  String get actionsPaused => 'Pausadas';
+
+  @override
+  String get actionsCompleted => 'Concluídas';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Próxima: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Última programação: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Opções de automação';
+
+  @override
+  String get actionRunNow => 'Executar agora';
+
+  @override
+  String get actionSkipNext => 'Pular a próxima';
+
+  @override
+  String get actionComplete => 'Concluir';
+
+  @override
+  String get actionSnooze => 'Adiar…';
+
+  @override
+  String get actionDismissed => 'Ação dispensada.';
+
+  @override
+  String get deliveryNoDevices => 'A notificação não foi entregue porque nenhum dispositivo estava registrado.';
+
+  @override
+  String get deliveryFailed => 'A última notificação não pôde ser entregue.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'Adiar \"$name\"';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Você ainda confirmará o novo horário exato.';
+
+  @override
+  String get snoozeTenMinutes => 'Em 10 minutos';
+
+  @override
+  String get snoozeOneHour => 'Em 1 hora';
+
+  @override
+  String get snoozeTonight => 'Esta noite';
+
+  @override
+  String get snoozeTomorrowMorning => 'Amanhã de manhã';
+
+  @override
+  String get noAutomationsTitle => 'Ainda não há automações';
+
+  @override
+  String get noAutomationsBody => 'Peça ao HowAI um lembrete ou resumo e revise antes de qualquer ativação.';
+
+  @override
+  String get createInChat => 'Criar no Chat';
+
+  @override
+  String get createAnotherInChat => 'Criar outra no Chat';
+
+  @override
+  String get backToChat => 'Voltar ao Chat';
+
+  @override
+  String get automationsBetaTitle => 'Automações em beta interno';
+
+  @override
+  String get automationsBetaBody => 'Faça login com uma conta de teste habilitada para criar e gerenciar automações.';
+
+  @override
+  String get pushDisabledTitle => 'As notificações estão desativadas';
+
+  @override
+  String get pushBannerTitle => 'Receba alertas de automações neste dispositivo';
+
+  @override
+  String get pushBannerBody => 'Permita que o HowAI avise você quando uma automação estiver pronta.';
+
+  @override
+  String get enableAction => 'Ativar';
 
   @override
   String get editMessage => 'Editar mensagem';
@@ -3149,6 +3257,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get updateProfile => 'Atualizar Perfil';
 
   @override
+  String get edit => 'Editar';
+
+  @override
   String get delete => 'Excluir';
 
   @override
@@ -3159,6 +3270,111 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get translate => 'Traduzir';
+
+  @override
+  String get automationsTitle => 'Automações';
+
+  @override
+  String get refreshTooltip => 'Atualizar';
+
+  @override
+  String get actionsWaitingForReview => 'Aguardando revisão';
+
+  @override
+  String get actionsUpcoming => 'Próximas';
+
+  @override
+  String get actionsPaused => 'Pausadas';
+
+  @override
+  String get actionsCompleted => 'Concluídas';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Próxima: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Última programação: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Opções de automação';
+
+  @override
+  String get actionRunNow => 'Executar agora';
+
+  @override
+  String get actionSkipNext => 'Pular a próxima';
+
+  @override
+  String get actionComplete => 'Concluir';
+
+  @override
+  String get actionSnooze => 'Adiar…';
+
+  @override
+  String get actionDismissed => 'Ação dispensada.';
+
+  @override
+  String get deliveryNoDevices => 'A notificação não foi entregue porque nenhum dispositivo estava registrado.';
+
+  @override
+  String get deliveryFailed => 'A última notificação não pôde ser entregue.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'Adiar \"$name\"';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Você ainda confirmará o novo horário exato.';
+
+  @override
+  String get snoozeTenMinutes => 'Em 10 minutos';
+
+  @override
+  String get snoozeOneHour => 'Em 1 hora';
+
+  @override
+  String get snoozeTonight => 'Esta noite';
+
+  @override
+  String get snoozeTomorrowMorning => 'Amanhã de manhã';
+
+  @override
+  String get noAutomationsTitle => 'Ainda não há automações';
+
+  @override
+  String get noAutomationsBody => 'Peça ao HowAI um lembrete ou resumo e revise antes de qualquer ativação.';
+
+  @override
+  String get createInChat => 'Criar no Chat';
+
+  @override
+  String get createAnotherInChat => 'Criar outra no Chat';
+
+  @override
+  String get backToChat => 'Voltar ao Chat';
+
+  @override
+  String get automationsBetaTitle => 'Automações em beta interno';
+
+  @override
+  String get automationsBetaBody => 'Faça login com uma conta de teste habilitada para criar e gerenciar automações.';
+
+  @override
+  String get pushDisabledTitle => 'As notificações estão desativadas';
+
+  @override
+  String get pushBannerTitle => 'Receba alertas de automações neste dispositivo';
+
+  @override
+  String get pushBannerBody => 'Permita que o HowAI avise você quando uma automação estiver pronta.';
+
+  @override
+  String get enableAction => 'Ativar';
 
   @override
   String get editMessage => 'Editar mensagem';

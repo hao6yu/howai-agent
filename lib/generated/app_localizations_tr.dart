@@ -57,6 +57,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updateProfile => 'Profili Güncelle';
 
   @override
+  String get edit => 'Düzenle';
+
+  @override
   String get delete => 'Sil';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get translate => 'Çevir';
+
+  @override
+  String get automationsTitle => 'Otomasyonlar';
+
+  @override
+  String get refreshTooltip => 'Yenile';
+
+  @override
+  String get actionsWaitingForReview => 'İnceleme bekleniyor';
+
+  @override
+  String get actionsUpcoming => 'Yaklaşan';
+
+  @override
+  String get actionsPaused => 'Duraklatıldı';
+
+  @override
+  String get actionsCompleted => 'Tamamlandı';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Sonraki: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Son zamanlama: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Otomasyon seçenekleri';
+
+  @override
+  String get actionRunNow => 'Şimdi çalıştır';
+
+  @override
+  String get actionSkipNext => 'Sonrakini atla';
+
+  @override
+  String get actionComplete => 'Tamamla';
+
+  @override
+  String get actionSnooze => 'Ertele…';
+
+  @override
+  String get actionDismissed => 'İşlem kapatıldı.';
+
+  @override
+  String get deliveryNoDevices => 'Bildirim iletilmedi çünkü kayıtlı cihaz yok.';
+
+  @override
+  String get deliveryFailed => 'Son bildirim iletilemedi.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return '$name için ertele';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Yeni saati yine siz onaylarsınız.';
+
+  @override
+  String get snoozeTenMinutes => '10 dakika sonra';
+
+  @override
+  String get snoozeOneHour => '1 saat sonra';
+
+  @override
+  String get snoozeTonight => 'Bu akşam';
+
+  @override
+  String get snoozeTomorrowMorning => 'Yarın sabah';
+
+  @override
+  String get noAutomationsTitle => 'Henüz otomasyon yok';
+
+  @override
+  String get noAutomationsBody => 'HowAI\'den bir hatırlatma veya brifing iste ve etkinleştirilmeden önce gözden geçir.';
+
+  @override
+  String get createInChat => 'Sohbette oluştur';
+
+  @override
+  String get createAnotherInChat => 'Sohbette yeni oluştur';
+
+  @override
+  String get backToChat => 'Sohbete dön';
+
+  @override
+  String get automationsBetaTitle => 'Otomasyonlar dahili betada';
+
+  @override
+  String get automationsBetaBody => 'Otomasyon oluşturmak ve yönetmek için etkin bir test hesabıyla giriş yapın.';
+
+  @override
+  String get pushDisabledTitle => 'Bildirimler kapalı';
+
+  @override
+  String get pushBannerTitle => 'Otomasyon uyarılarını bu cihazda alın';
+
+  @override
+  String get pushBannerBody => 'HowAI\'nin bir otomasyon hazır olduğunda sizi uyarmasına izin verin.';
+
+  @override
+  String get enableAction => 'Etkinleştir';
 
   @override
   String get editMessage => 'Mesajı düzenle';

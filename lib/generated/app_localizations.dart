@@ -221,6 +221,12 @@ abstract class AppLocalizations {
   /// **'Update Profile'**
   String get updateProfile;
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
   /// No description provided for @delete.
   ///
   /// In en, this message translates to:
@@ -244,6 +250,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Translate'**
   String get translate;
+
+  /// No description provided for @automationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get automationsTitle;
+
+  /// No description provided for @refreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refreshTooltip;
+
+  /// No description provided for @actionsWaitingForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for review'**
+  String get actionsWaitingForReview;
+
+  /// No description provided for @actionsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get actionsUpcoming;
+
+  /// No description provided for @actionsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get actionsPaused;
+
+  /// No description provided for @actionsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get actionsCompleted;
+
+  /// No description provided for @automationNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Next {time}'**
+  String automationNextRun(Object time);
+
+  /// No description provided for @automationLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Last scheduled {time}'**
+  String automationLastRun(Object time);
+
+  /// No description provided for @automationOptionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation options'**
+  String get automationOptionsTooltip;
+
+  /// No description provided for @actionRunNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Run now'**
+  String get actionRunNow;
+
+  /// No description provided for @actionSkipNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip next'**
+  String get actionSkipNext;
+
+  /// No description provided for @actionComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get actionComplete;
+
+  /// No description provided for @actionSnooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze…'**
+  String get actionSnooze;
+
+  /// No description provided for @actionDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Action dismissed.'**
+  String get actionDismissed;
+
+  /// No description provided for @deliveryNoDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification was not delivered because no device was registered.'**
+  String get deliveryNoDevices;
+
+  /// No description provided for @deliveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The last notification could not be delivered.'**
+  String get deliveryFailed;
+
+  /// No description provided for @snoozeSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze \"{name}\"'**
+  String snoozeSheetTitle(Object name);
+
+  /// No description provided for @snoozeSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You still confirm the exact new time.'**
+  String get snoozeSheetHint;
+
+  /// No description provided for @snoozeTenMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'In 10 minutes'**
+  String get snoozeTenMinutes;
+
+  /// No description provided for @snoozeOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1 hour'**
+  String get snoozeOneHour;
+
+  /// No description provided for @snoozeTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get snoozeTonight;
+
+  /// No description provided for @snoozeTomorrowMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow morning'**
+  String get snoozeTomorrowMorning;
+
+  /// No description provided for @noAutomationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No automations yet'**
+  String get noAutomationsTitle;
+
+  /// No description provided for @noAutomationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask HowAI for a reminder or briefing, then review it before anything is activated.'**
+  String get noAutomationsBody;
+
+  /// No description provided for @createInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Create in Chat'**
+  String get createInChat;
+
+  /// No description provided for @createAnotherInChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Create another in Chat'**
+  String get createAnotherInChat;
+
+  /// No description provided for @backToChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Chat'**
+  String get backToChat;
+
+  /// No description provided for @automationsBetaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations are in internal beta'**
+  String get automationsBetaTitle;
+
+  /// No description provided for @automationsBetaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with an enabled test account to create and manage automations.'**
+  String get automationsBetaBody;
+
+  /// No description provided for @pushDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get pushDisabledTitle;
+
+  /// No description provided for @pushBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get automation alerts on this device'**
+  String get pushBannerTitle;
+
+  /// No description provided for @pushBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow HowAI to notify you when an automation is ready.'**
+  String get pushBannerBody;
+
+  /// No description provided for @enableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get enableAction;
 
   /// No description provided for @editMessage.
   ///

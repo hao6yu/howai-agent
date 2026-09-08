@@ -57,6 +57,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updateProfile => 'Cập nhật Hồ sơ';
 
   @override
+  String get edit => 'Sửa';
+
+  @override
   String get delete => 'Xóa';
 
   @override
@@ -67,6 +70,111 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get translate => 'Dịch';
+
+  @override
+  String get automationsTitle => 'Tự động hóa';
+
+  @override
+  String get refreshTooltip => 'Làm mới';
+
+  @override
+  String get actionsWaitingForReview => 'Đang chờ xem xét';
+
+  @override
+  String get actionsUpcoming => 'Sắp tới';
+
+  @override
+  String get actionsPaused => 'Tạm dừng';
+
+  @override
+  String get actionsCompleted => 'Đã hoàn thành';
+
+  @override
+  String automationNextRun(Object time) {
+    return 'Tiếp theo: $time';
+  }
+
+  @override
+  String automationLastRun(Object time) {
+    return 'Lần hẹn cuối: $time';
+  }
+
+  @override
+  String get automationOptionsTooltip => 'Tùy chọn tự động hóa';
+
+  @override
+  String get actionRunNow => 'Chạy ngay';
+
+  @override
+  String get actionSkipNext => 'Bỏ qua lần tới';
+
+  @override
+  String get actionComplete => 'Hoàn tất';
+
+  @override
+  String get actionSnooze => 'Khò…';
+
+  @override
+  String get actionDismissed => 'Đã bỏ qua hành động.';
+
+  @override
+  String get deliveryNoDevices => 'Thông báo không được gửi vì không có thiết bị nào được đăng ký.';
+
+  @override
+  String get deliveryFailed => 'Không thể gửi thông báo cuối cùng.';
+
+  @override
+  String snoozeSheetTitle(Object name) {
+    return 'Khò $name';
+  }
+
+  @override
+  String get snoozeSheetHint => 'Bạn vẫn xác nhận thời gian mới chính xác.';
+
+  @override
+  String get snoozeTenMinutes => 'Sau 10 phút';
+
+  @override
+  String get snoozeOneHour => 'Sau 1 giờ';
+
+  @override
+  String get snoozeTonight => 'Tối nay';
+
+  @override
+  String get snoozeTomorrowMorning => 'Sáng mai';
+
+  @override
+  String get noAutomationsTitle => 'Chưa có tự động hóa';
+
+  @override
+  String get noAutomationsBody => 'Hãy hỏi HowAI lời nhắc hoặc bản tin, rồi xem xét trước khi mọi thứ được kích hoạt.';
+
+  @override
+  String get createInChat => 'Tạo trong Chat';
+
+  @override
+  String get createAnotherInChat => 'Tạo cái khác trong Chat';
+
+  @override
+  String get backToChat => 'Quay lại Chat';
+
+  @override
+  String get automationsBetaTitle => 'Tự động hóa đang beta nội bộ';
+
+  @override
+  String get automationsBetaBody => 'Đăng nhập bằng tài khoản thử đã bật để tạo và quản lý tự động hóa.';
+
+  @override
+  String get pushDisabledTitle => 'Thông báo đang tắt';
+
+  @override
+  String get pushBannerTitle => 'Nhận cảnh báo tự động hóa trên thiết bị này';
+
+  @override
+  String get pushBannerBody => 'Cho phép HowAI thông báo khi một tự động hóa sẵn sàng.';
+
+  @override
+  String get enableAction => 'Bật';
 
   @override
   String get editMessage => 'Chỉnh sửa tin nhắn';

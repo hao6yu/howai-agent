@@ -1,8 +1,16 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/chat_message.dart';
 import '../services/review_service.dart';
 
 /// Helper class to demonstrate integration of review service with existing chat flow
 class ChatIntegrationHelper {
+  /// Test/QA seam for the reply sanitizer: exercises the exact filter the
+  /// live chat path applies (plan 2.5, commit 1.5 pins its behavior).
+  @visibleForTesting
+  static String filterTechnicalContent(String message) =>
+      _filterTechnicalContent(message);
+
   /// Call this method after each AI response is successfully received
   /// Returns a list of messages that should be added to the chat
   /// - The original AI response (filtered to remove technical content)
@@ -112,18 +120,30 @@ class ChatIntegrationHelper {
       return message.trim();
     }
 
-    // Remove lines that mention file downloads, file paths, or technical functions
+    // Remove lines that leak tool/infrastructure internals. Patterns are
+    // line-scoped and deliberately narrow (plan 2.5, commit 1.5): every
+    // pattern must target a token legitimate prose does not produce.
     final linesToRemove = [
-      RegExp(r'.*You can download.*\.pptx.*', caseSensitive: false),
-      RegExp(r'.*The file has been saved.*', caseSensitive: false),
-      RegExp(r'.*file path.*', caseSensitive: false),
-      RegExp(r'.*generate_pptx.*', caseSensitive: false),
-      RegExp(r'.*web_search.*', caseSensitive: false),
-      RegExp(r'.*Please use the.*function.*', caseSensitive: false),
-      RegExp(r'.*STEP \d+:.*', caseSensitive: false),
-      RegExp(r'.*workflow.*', caseSensitive: false),
-      RegExp(r'.*ready for download.*', caseSensitive: false),
-      RegExp(r'.*make it available for download.*', caseSensitive: false),
+      // Deliverable narration: the app shows generated files through the
+      // attachment UI, so prose about store paths is internal.
+      RegExp(r'you can download.*\.pptx', caseSensitive: false),
+      RegExp(r'the file has been saved', caseSensitive: false),
+      RegExp(r'ready for download', caseSensitive: false),
+      RegExp(r'make it available for download', caseSensitive: false),
+      // Tool narration: snake_case identifiers never occur in real answers
+      // ("web search" as two words is legitimate and no longer matched).
+      RegExp(r'generate_pptx|web_search'),
+      RegExp(r'please use the.*function', caseSensitive: false),
+      // Planning dumps use whole-word ALL-CAPS step markers at line start.
+      // Legit guides written "Step 1: ..." are preserved (was: any
+      // 'STEP n:' on any line, any casing, was dropped).
+      RegExp(r'^\s*STEP \d+:', caseSensitive: true),
+      // Path leaks only when accompanied by path-like tokens; a sentence
+      // merely discussing a "file path" is legitimate support content.
+      RegExp(
+        r'file path.*[`/]|file path.*\.(pptx|pdf|docx|txt)',
+        caseSensitive: false,
+      ),
     ];
 
     // Split into lines and filter out unwanted content

@@ -24,6 +24,7 @@ void main() {
     String? text,
     VoidCallback? onRegenerate,
     void Function(ChatMessage)? onEdit,
+    void Function(ChatMessage)? onShare,
   }) async {
     final message = ChatMessage(
       message: text ??
@@ -63,6 +64,7 @@ void main() {
               onSaveToKnowledgeHub: includeMemoryActions ? (_) {} : null,
               onRegenerate: onRegenerate,
               onEdit: onEdit,
+              onShare: onShare,
             ),
           ),
         ),
@@ -150,6 +152,25 @@ void main() {
       const ValueKey<String>('message-selection-target'),
     );
     expect(tester.getSize(target), const Size.square(44));
+  });
+
+  testWidgets('share action appears only when the callback is provided',
+      (tester) async {
+    await pumpMessage(tester, isUserMessage: false);
+    expect(find.byIcon(Icons.ios_share), findsNothing);
+
+    ChatMessage? shared;
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      onShare: (message) => shared = message,
+    );
+    expect(find.byIcon(Icons.ios_share), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.ios_share));
+    await tester.pump();
+    expect(shared, isNotNull);
+    expect(shared!.message, 'Hello! How can I help?');
   });
 
   testWidgets('regenerate appears only when the callback is provided',

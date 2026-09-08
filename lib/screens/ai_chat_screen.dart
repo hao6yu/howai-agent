@@ -3134,7 +3134,14 @@ class _AiChatScreenState extends State<AiChatScreen>
                                                     translationPreferenceVersion:
                                                         _translationPreferenceVersion,
                                                     onDelete: _deleteMessage,
-                                                    onShare: null,
+                                                    // Plan C4: the revived
+                                                    // PDF share flow exists
+                                                    // only for assistant
+                                                    // replies.
+                                                    onShare: message
+                                                            .isUserMessage
+                                                        ? null
+                                                        : _shareMessage,
                                                     translatedMessages:
                                                         _translatedMessages,
                                                     isPlayingAudio:

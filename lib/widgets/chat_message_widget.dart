@@ -948,6 +948,17 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ),
           ],
 
+          // 2c. Share (plan C4: revives the previously dead onShare hook;
+          // the screen gates free-tier PDF quota inside the callback)
+          if (widget.onShare != null) ...[
+            SizedBox(width: 4),
+            _buildActionButton(
+              icon: Icons.ios_share,
+              tooltip: AppLocalizations.of(context)!.share,
+              onTap: () => widget.onShare!(widget.message),
+            ),
+          ],
+
           // 3. Report
           SizedBox(width: 4),
           _buildReportButton(),

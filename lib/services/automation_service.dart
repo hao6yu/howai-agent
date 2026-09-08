@@ -71,6 +71,39 @@ class AutomationService {
     }
   }
 
+  /// Automation tool names the client forwards, with the server action type
+  /// and (create tools only) the kind each name injects (plan A1, commits
+  /// 2.1/2.4). Shared so tool exposure, the voice executor, and propose
+  /// routing agree on one mapping; the Edge Function still validates.
+  static const createToolKinds = {
+    'automations_create_news_briefing': 'news_briefing',
+    'automations_create_market_briefing': 'market_briefing',
+  };
+  static const managementToolActions = {
+    'automations_update_news_briefing': 'automations_update',
+    'automations_update_market_briefing': 'automations_update',
+    'automations_pause': 'automations_pause',
+    'automations_resume': 'automations_resume',
+    'automations_run_now': 'automations_run_now',
+    'automations_delete': 'automations_delete',
+  };
+
+  /// The action type and injected kind for an Automation tool call, or null
+  /// when the tool is not an Automation action.
+  static ({String actionType, String? kind})? actionForToolName(
+    String? toolName,
+  ) {
+    final createKind = createToolKinds[toolName];
+    if (createKind != null) {
+      return (actionType: 'automations_create', kind: createKind);
+    }
+    final managementAction = managementToolActions[toolName];
+    if (managementAction != null) {
+      return (actionType: managementAction, kind: null);
+    }
+    return null;
+  }
+
   Future<ActionProposal> proposeToolCall(
     Map<String, dynamic> toolCall, {
     required AgentActionOrigin origin,
@@ -83,27 +116,15 @@ class AutomationService {
     // server action types (plan A1, commit 2.1). The per-kind update tool
     // names collapse to `automations_update` — the server derives kind
     // from the stored row and must not receive a kind argument.
-    const createToolKinds = {
-      'automations_create_news_briefing': 'news_briefing',
-      'automations_create_market_briefing': 'market_briefing',
-    };
-    const managementToolActions = {
-      'automations_update_news_briefing': 'automations_update',
-      'automations_update_market_briefing': 'automations_update',
-      'automations_pause': 'automations_pause',
-      'automations_resume': 'automations_resume',
-      'automations_run_now': 'automations_run_now',
-      'automations_delete': 'automations_delete',
-    };
     final arguments = _map(toolCall['arguments']);
-    final createKind = createToolKinds[toolName];
-    final managementAction = managementToolActions[toolName];
-    if (createKind == null && managementAction == null) {
+    final mapping = actionForToolName(toolName);
+    if (mapping == null) {
       throw const AutomationServiceException('Unsupported Automation tool.');
     }
-    final actionType = createKind == null ? managementAction! : 'automations_create';
-    if (createKind != null) {
-      arguments['kind'] = createKind;
+    final actionType = mapping.actionType;
+    final kind = mapping.kind;
+    if (kind != null) {
+      arguments['kind'] = kind;
     }
     final callId = toolCall['call_id']?.toString().trim();
     try {

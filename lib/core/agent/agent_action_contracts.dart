@@ -6,6 +6,15 @@ enum AgentActionDecision { approved, rejected }
 
 enum AgentActionStatus { succeeded, failed }
 
+/// The server-side Automation action namespace. Single source of truth for
+/// routing (chat screen, voice call executor, reminder-service decide
+/// routing, and approval presentation): anything carrying this prefix is
+/// handled by `automation-actions`, not `reminder-actions`.
+const String automationActionNamespace = 'automations_';
+
+bool routesToAutomationActions(String? actionName) =>
+    actionName != null && actionName.startsWith(automationActionNamespace);
+
 class AgentToolDefinition {
   AgentToolDefinition({
     required this.name,

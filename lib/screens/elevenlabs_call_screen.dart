@@ -458,7 +458,7 @@ class _ElevenLabsCallScreenState extends State<ElevenLabsCallScreen>
       // path uses arrive here; automation verbs belong to the automation
       // service, reminder create/update/lifecycle to the reminder service.
       // The decide step already routes by the proposal's action prefix.
-      final proposal = call.name.startsWith('automations_')
+      final proposal = routesToAutomationActions(call.name)
           ? await _automationService.proposeToolCall(
               toolCallPayload,
               origin: AgentActionOrigin.voice,

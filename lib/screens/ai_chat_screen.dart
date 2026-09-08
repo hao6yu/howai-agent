@@ -1737,8 +1737,7 @@ class _AiChatScreenState extends State<AiChatScreen>
             final actionOrigin = _isVoiceInputMode
                 ? AgentActionOrigin.voice
                 : AgentActionOrigin.text;
-            final isAutomation =
-                actionName?.startsWith('automations_') == true;
+            final isAutomation = routesToAutomationActions(actionName);
             final proposal = isAutomation
                 ? await _automationService.proposeToolCall(
                     actionToolCall,
@@ -2654,7 +2653,7 @@ class _AiChatScreenState extends State<AiChatScreen>
       final channel = _isVoiceInputMode
           ? AgentActionOrigin.voice
           : AgentActionOrigin.text;
-      final isAutomation = proposal.actionType.startsWith('automations_');
+      final isAutomation = routesToAutomationActions(proposal.actionType);
       final result = isAutomation
           ? await _automationService.decide(
               proposal: proposal,

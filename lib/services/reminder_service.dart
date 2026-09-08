@@ -126,6 +126,26 @@ class ReminderService {
     }
   }
 
+  /// Reminder tool names the client will forward, mapping 1:1 onto
+  /// `reminder-actions` server action types, lifecycle included (plan A1,
+  /// commit 2.1). Argument validation stays server-side. Exposed so the
+  /// tool-definition, voice-executor, and propose routing share one set.
+  static const supportedToolNames = {
+    'reminders_create',
+    'reminders_update',
+    'reminders_resume',
+    'reminders_snooze',
+    'reminders_complete',
+    'reminders_pause',
+    'reminders_skip_next',
+    'reminders_delete',
+  };
+
+  /// The server action type for a reminder tool call, or null when the tool
+  /// is not a reminder action. Reminder names equal their action types.
+  static String? actionTypeForToolName(String? toolName) =>
+      supportedToolNames.contains(toolName) ? toolName : null;
+
   Future<ActionProposal> proposeToolCall(
     Map<String, dynamic> toolCall, {
     required AgentActionOrigin origin,
@@ -135,20 +155,10 @@ class ReminderService {
     final actionType = toolCall['name']?.toString();
     // Tool names match the server action types 1:1, lifecycle included
     // (plan A1, commit 2.1); the Edge Function validates arguments.
-    const supportedToolNames = {
-      'reminders_create',
-      'reminders_update',
-      'reminders_resume',
-      'reminders_snooze',
-      'reminders_complete',
-      'reminders_pause',
-      'reminders_skip_next',
-      'reminders_delete',
-    };
-    if (!supportedToolNames.contains(actionType)) {
+    final supportedActionType = actionTypeForToolName(actionType);
+    if (supportedActionType == null) {
       throw const ReminderServiceException('Unsupported reminder tool call.');
     }
-    final supportedActionType = actionType!;
     final arguments = _map(toolCall['arguments']);
     final callId = toolCall['call_id']?.toString().trim();
     return propose(
@@ -171,7 +181,7 @@ class ReminderService {
   }) async {
     _requireSignedInUser();
     try {
-      final functionName = proposal.actionType.startsWith('automations_')
+      final functionName = routesToAutomationActions(proposal.actionType)
           ? 'automation-actions'
           : 'reminder-actions';
       final response = await _client.functions.invoke(

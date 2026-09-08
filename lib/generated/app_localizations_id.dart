@@ -69,6 +69,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get translate => 'Terjemahkan';
 
   @override
+  String get editMessage => 'Ubah pesan';
+
+  @override
   String get copy => 'Salin';
 
   @override

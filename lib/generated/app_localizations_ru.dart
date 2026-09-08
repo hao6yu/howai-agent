@@ -69,6 +69,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translate => 'Перевести';
 
   @override
+  String get editMessage => 'Редактировать сообщение';
+
+  @override
   String get copy => 'Копировать';
 
   @override

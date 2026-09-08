@@ -69,6 +69,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get translate => 'Traducir';
 
   @override
+  String get editMessage => 'Editar mensaje';
+
+  @override
   String get copy => 'Copiar';
 
   @override

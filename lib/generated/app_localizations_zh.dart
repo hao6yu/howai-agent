@@ -69,6 +69,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translate => '翻译';
 
   @override
+  String get editMessage => '编辑消息';
+
+  @override
   String get copy => '复制';
 
   @override
@@ -3156,6 +3159,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get translate => '翻譯';
+
+  @override
+  String get editMessage => '編輯訊息';
 
   @override
   String get copy => '複製';

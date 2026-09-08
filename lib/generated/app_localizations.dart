@@ -245,6 +245,12 @@ abstract class AppLocalizations {
   /// **'Translate'**
   String get translate;
 
+  /// No description provided for @editMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit message'**
+  String get editMessage;
+
   /// No description provided for @copy.
   ///
   /// In en, this message translates to:

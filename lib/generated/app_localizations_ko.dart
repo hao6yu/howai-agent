@@ -69,6 +69,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translate => '번역';
 
   @override
+  String get editMessage => '메시지 편집';
+
+  @override
   String get copy => '복사';
 
   @override

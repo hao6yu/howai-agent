@@ -69,6 +69,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get translate => 'अनुवाद करें';
 
   @override
+  String get editMessage => 'संदेश संपादित करें';
+
+  @override
   String get copy => 'कॉपी करें';
 
   @override

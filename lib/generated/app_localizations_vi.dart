@@ -69,6 +69,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translate => 'Dịch';
 
   @override
+  String get editMessage => 'Chỉnh sửa tin nhắn';
+
+  @override
   String get copy => 'Sao chép';
 
   @override

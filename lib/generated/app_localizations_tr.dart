@@ -69,6 +69,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get translate => 'Çevir';
 
   @override
+  String get editMessage => 'Mesajı düzenle';
+
+  @override
   String get copy => 'Kopyala';
 
   @override

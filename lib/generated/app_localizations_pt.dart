@@ -69,6 +69,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get translate => 'Traduzir';
 
   @override
+  String get editMessage => 'Editar mensagem';
+
+  @override
   String get copy => 'Copiar';
 
   @override
@@ -3156,6 +3159,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get translate => 'Traduzir';
+
+  @override
+  String get editMessage => 'Editar mensagem';
 
   @override
   String get copy => 'Copiar';

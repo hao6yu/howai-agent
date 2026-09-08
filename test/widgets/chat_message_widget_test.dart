@@ -22,6 +22,8 @@ void main() {
     List<String>? imagePaths,
     bool selectionMode = false,
     String? text,
+    VoidCallback? onRegenerate,
+    void Function(ChatMessage)? onEdit,
   }) async {
     final message = ChatMessage(
       message: text ??
@@ -59,6 +61,8 @@ void main() {
               onSpeakWithHighlight: (_) {},
               onQuickSaveToKnowledgeHub: includeMemoryActions ? (_) {} : null,
               onSaveToKnowledgeHub: includeMemoryActions ? (_) {} : null,
+              onRegenerate: onRegenerate,
+              onEdit: onEdit,
             ),
           ),
         ),
@@ -146,6 +150,52 @@ void main() {
       const ValueKey<String>('message-selection-target'),
     );
     expect(tester.getSize(target), const Size.square(44));
+  });
+
+  testWidgets('regenerate appears only when the callback is provided',
+      (tester) async {
+    // Without onRegenerate the refresh action is absent (default rows).
+    await pumpMessage(tester, isUserMessage: false);
+    expect(find.byIcon(Icons.refresh), findsNothing);
+
+    var regenerations = 0;
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      onRegenerate: () => regenerations++,
+    );
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pump();
+    expect(regenerations, 1);
+  });
+
+  testWidgets('edit action appears in the user menu only when enabled',
+      (tester) async {
+    await pumpMessage(tester, isUserMessage: true);
+    await tester.longPress(find.text('Hello HowAI'));
+    await tester.pumpAndSettle();
+    // Baseline menu has copy/translate/memory/delete, not edit.
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    // Close the anchored menu before re-pumping (barrier is dismissible).
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    ChatMessage? edited;
+    await pumpMessage(
+      tester,
+      isUserMessage: true,
+      onEdit: (message) => edited = message,
+    );
+    await tester.longPress(find.text('Hello HowAI'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(edited, isNotNull);
+    expect(edited!.message, 'Hello HowAI');
   });
 
   testWidgets('fenced code block gets label, copy button, and raw code',

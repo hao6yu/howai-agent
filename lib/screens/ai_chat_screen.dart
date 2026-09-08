@@ -16,6 +16,7 @@ import 'package:showcaseview/showcaseview.dart';
 // Import the extracted widgets and utilities
 import '../widgets/chat_message_widget.dart';
 import '../widgets/chat_input_widget.dart';
+import '../widgets/chat_inline_error_banner.dart';
 import '../widgets/chat_empty_state.dart';
 import '../widgets/pptx_generation_dialog.dart';
 import '../widgets/translation_dialog.dart';
@@ -185,6 +186,13 @@ class _AiChatScreenState extends State<AiChatScreen>
   // Distinguishes an explicit user Stop (plan C1, commit 3.2) from a
   // timeout/supersede, so a manual stop keeps and persists the partial text.
   bool _stoppedByUser = false;
+  // Plan C1 (3.5): inline failure banner replacing the error snackbars,
+  // with the failed turn captured so Retry can replay it.
+  String? _inlineErrorMessage;
+  String? _retryText;
+  List<XFile>? _retryImages;
+  List<PlatformFile>? _retryFiles;
+  bool _lastSendTimedOut = false;
   String? _currentRequestId; // Track current request to prevent duplicates
   int _loadingMessageIndex = 0;
 
@@ -1434,6 +1442,8 @@ class _AiChatScreenState extends State<AiChatScreen>
       _aiTimeoutTimer?.cancel();
       _requestCancelled = false; // Reset cancellation flag for new request
       _stoppedByUser = false;
+      _lastSendTimedOut = false;
+      _inlineErrorMessage = null;
 
       // Set up progress message timer - switch to long wait messages after a while
       _aiLoadingTimer = Timer(_aiLoadingLongWait, () {
@@ -1450,11 +1460,12 @@ class _AiChatScreenState extends State<AiChatScreen>
             _isCreatingNewConversation = false;
             _requestCancelled = true; // Mark request as cancelled
             _currentRequestId = null; // Clear request ID
+            // Plan C1 (3.5): the aborted stream lands in the null-response
+            // branch, which surfaces this failure as an inline banner with
+            // Retry instead of the old transient snackbar.
+            _lastSendTimedOut = true;
           });
           _aiLoadingTimer?.cancel();
-          if (mounted) {
-            _showErrorSnackBar(AppLocalizations.of(context)!.imageTookTooLong);
-          }
         }
       });
 
@@ -2189,22 +2200,23 @@ class _AiChatScreenState extends State<AiChatScreen>
         // Only access context if widget is still mounted
         if (mounted) {
           final l10n = AppLocalizations.of(context)!;
-          final errorMessage = switch (streamingFailure?.errorCode) {
-            openAiErrorCodeAnonymousLimit => l10n.guestAiLimitReached,
-            openAiErrorCodeUsageLimit ||
-            openAiErrorCodeRateLimit => l10n.aiUsageLimitReached,
-            _ => l10n.sorryCouldNotRespond,
-          };
-          _showErrorSnackBar(
-            errorMessage,
-            duration: streamingFailure?.statusCode == 429
-                ? const Duration(seconds: 5)
-                : const Duration(seconds: 2),
-          );
+          final errorMessage = _lastSendTimedOut
+              ? l10n.imageTookTooLong
+              : switch (streamingFailure?.errorCode) {
+                  openAiErrorCodeAnonymousLimit => l10n.guestAiLimitReached,
+                  openAiErrorCodeUsageLimit ||
+                  openAiErrorCodeRateLimit => l10n.aiUsageLimitReached,
+                  _ => l10n.sorryCouldNotRespond,
+                };
+          // Plan C1 (3.5): inline banner with Retry replaces the snackbar.
           setState(() {
             _isSending = false;
             _isCreatingNewConversation = false;
             _currentRequestId = null;
+            _inlineErrorMessage = errorMessage;
+            _retryText = text;
+            _retryImages = images;
+            _retryFiles = files;
           });
         }
       }
@@ -2215,11 +2227,16 @@ class _AiChatScreenState extends State<AiChatScreen>
 
       // Only access context if widget is still mounted
       if (mounted) {
-        _showErrorSnackBar(AppLocalizations.of(context)!.somethingWentWrong);
+        // Plan C1 (3.5): inline banner with Retry replaces the snackbar.
         setState(() {
           _isSending = false;
           _isCreatingNewConversation = false;
           _currentRequestId = null;
+          _inlineErrorMessage =
+              AppLocalizations.of(context)!.somethingWentWrong;
+          _retryText = text;
+          _retryImages = images;
+          _retryFiles = files;
         });
       }
     } finally {
@@ -3139,6 +3156,52 @@ class _AiChatScreenState extends State<AiChatScreen>
                                                         _quickSaveMessageToKnowledgeHub,
                                                     onSaveToKnowledgeHub:
                                                         _saveMessageToKnowledgeHub,
+                                                    // Plan C1 (3.3): regenerate
+                                                    // only on the newest stored
+                                                    // assistant reply whose
+                                                    // triggering user message is
+                                                    // replayable text.
+                                                    onRegenerate:
+                                                        !isStreamingRow &&
+                                                                !message
+                                                                    .isUserMessage &&
+                                                                message.id !=
+                                                                    null &&
+                                                                !_isSending &&
+                                                                messageIndex ==
+                                                                    displayMessages
+                                                                        .length -
+                                                                        1 &&
+                                                                _textOnlyTriggerIndexBefore(
+                                                                  _messages.indexOf(
+                                                                    message,
+                                                                  ),
+                                                                ) !=
+                                                                    null
+                                                            ? () =>
+                                                                _regenerateLastAssistantReply(
+                                                                  message,
+                                                                )
+                                                            : null,
+                                                    // Plan C1 (3.4): edit-and-
+                                                    // resend for stored,
+                                                    // text-only user messages.
+                                                    onEdit:
+                                                        message.isUserMessage &&
+                                                                message.id !=
+                                                                    null &&
+                                                                message.isWelcomeMessage !=
+                                                                    true &&
+                                                                !message
+                                                                    .hasImages &&
+                                                                (message.filePaths ==
+                                                                        null ||
+                                                                    message
+                                                                        .filePaths!
+                                                                        .isEmpty) &&
+                                                                !_isSending
+                                                            ? _editAndResend
+                                                            : null,
                                                     onReviewRequested: () async {
                                                       // Add thank you message when user leaves review
                                                       final thankYouMessage =
@@ -3361,6 +3424,20 @@ class _AiChatScreenState extends State<AiChatScreen>
                                 AgentActionDecision.rejected,
                               ),
                             ),
+                          ),
+
+                        // Plan C1 (3.5): failure stays as an inline banner
+                        // with Retry instead of a transient snackbar.
+                        if (_inlineErrorMessage != null && !_isSending)
+                          ChatInlineErrorBanner(
+                            message: _inlineErrorMessage!,
+                            onRetry: _retryFailedSend,
+                            onDismiss: () => setState(() {
+                              _inlineErrorMessage = null;
+                              _retryText = null;
+                              _retryImages = null;
+                              _retryFiles = null;
+                            }),
                           ),
 
                         // Chat input area (with attachments)
@@ -3670,6 +3747,123 @@ class _AiChatScreenState extends State<AiChatScreen>
         duration: Duration(seconds: 2),
       ),
     );
+  }
+
+  // ---- Plan C1 (3.3/3.4): regenerate and edit-and-resend ----
+
+  /// Index of the text-only user message that can serve as the resend
+  /// trigger for the answer at [exclusiveIndex], or null when the thread
+  /// tail cannot be replayed (attachment messages are excluded because the
+  /// resend pipeline only replays stored text).
+  int? _textOnlyTriggerIndexBefore(int exclusiveIndex) {
+    for (var i = exclusiveIndex - 1; i >= 0; i--) {
+      final candidate = _messages[i];
+      if (!candidate.isUserMessage) continue;
+      if (candidate.isWelcomeMessage == true) return null;
+      if (candidate.message.trim().isEmpty) return null;
+      if (candidate.hasImages) return null;
+      if (candidate.filePaths != null && candidate.filePaths!.isNotEmpty) {
+        return null;
+      }
+      return i;
+    }
+    return null;
+  }
+
+  /// Deletes the message at [fromIndex] and everything after it (local rows
+  /// plus sync tombstones), matching the single-row delete ownership used by
+  /// [_deleteMessage].
+  Future<void> _truncateMessagesFrom(int fromIndex) async {
+    final doomed = List<ChatMessage>.from(_messages.sublist(fromIndex));
+    setState(() {
+      _messages.removeRange(fromIndex, _messages.length);
+      _pendingActionProposal = null;
+    });
+    for (final message in doomed) {
+      if (message.id != null) {
+        await _databaseService.syncService.deleteMessage(message);
+      }
+    }
+  }
+
+  /// Plan C1 (3.3): drop the last exchange and replay its user text.
+  Future<void> _regenerateLastAssistantReply(ChatMessage answer) async {
+    if (_isSending || !mounted) return;
+    final answerIndex = _messages.indexOf(answer);
+    if (answerIndex < 0) return;
+    final triggerIndex = _textOnlyTriggerIndexBefore(answerIndex);
+    if (triggerIndex == null) return;
+    final text = _messages[triggerIndex].message;
+    await _truncateMessagesFrom(triggerIndex);
+    if (!mounted) return;
+    await _sendMessage(text);
+  }
+
+  /// Plan C1 (3.4): edit a stored user message and resend it, truncating
+  /// everything from that message onward.
+  void _editAndResend(ChatMessage message) {
+    if (_isSending || message.id == null) return;
+    final controller = TextEditingController(text: message.message);
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = AppLocalizations.of(dialogContext)!;
+        return AlertDialog(
+          title: Text(l10n.editMessage),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            minLines: 1,
+            maxLines: 6,
+            textCapitalization: TextCapitalization.sentences,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final text = controller.text.trim();
+                Navigator.of(dialogContext).pop();
+                if (text.isEmpty) return;
+                unawaited(_resendEditedMessage(message, text));
+              },
+              child: Text(l10n.send),
+            ),
+          ],
+        );
+      },
+    ).then((_) => controller.dispose());
+  }
+
+  Future<void> _resendEditedMessage(ChatMessage original, String text) async {
+    if (!mounted) return;
+    // Identity may have moved under reconciliation while the dialog was open.
+    final index = _messages.indexOf(original);
+    if (index < 0) return;
+    await _truncateMessagesFrom(index);
+    if (!mounted) return;
+    await _sendMessage(text);
+  }
+
+  // ---- Plan C1 (3.5): inline failure banner retry ----
+
+  /// Replays the captured failed turn from the inline error banner. The
+  /// banner clears on the next send start, so no manual dismissal is needed
+  /// on the happy path.
+  void _retryFailedSend() {
+    if (_isSending) return;
+    final text = _retryText;
+    final images = _retryImages;
+    final files = _retryFiles;
+    setState(() {
+      _inlineErrorMessage = null;
+      _retryText = null;
+      _retryImages = null;
+      _retryFiles = null;
+    });
+    unawaited(_sendMessage(text ?? '', images, files));
   }
 
   Future<void> _saveMessageToKnowledgeHub(ChatMessage message) async {

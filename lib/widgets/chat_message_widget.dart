@@ -45,6 +45,10 @@ class ChatMessageWidget extends StatefulWidget {
   final Function()? onReviewRequested;
   final Function(ChatMessage)? onQuickSaveToKnowledgeHub;
   final Function(ChatMessage)? onSaveToKnowledgeHub;
+  // Plan C1 (3.3): only supplied for the last assistant reply.
+  final VoidCallback? onRegenerate;
+  // Plan C1 (3.4): only supplied for user messages in the live chat.
+  final Function(ChatMessage)? onEdit;
   final bool forcePlainText;
   final bool isStreaming;
 
@@ -69,6 +73,8 @@ class ChatMessageWidget extends StatefulWidget {
     this.onReviewRequested,
     this.onQuickSaveToKnowledgeHub,
     this.onSaveToKnowledgeHub,
+    this.onRegenerate,
+    this.onEdit,
     this.forcePlainText = false,
     this.isStreaming = false,
   });
@@ -931,6 +937,17 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
             ),
           ],
 
+          // 2b. Regenerate (plan C1, 3.3; the screen only passes the
+          // callback for the last assistant reply of the live thread)
+          if (widget.onRegenerate != null) ...[
+            SizedBox(width: 4),
+            _buildActionButton(
+              icon: Icons.refresh,
+              tooltip: AppLocalizations.of(context)!.tryAgain,
+              onTap: widget.onRegenerate!,
+            ),
+          ],
+
           // 3. Report
           SizedBox(width: 4),
           _buildReportButton(),
@@ -1349,6 +1366,17 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
           onTap: (dialogContext) {
             Navigator.of(dialogContext).pop();
             widget.onSaveToKnowledgeHub!(message);
+          },
+        ),
+      // Plan C1 (3.4): edit-and-resend, supplied only for user messages
+      // in the live chat thread.
+      if (widget.onEdit != null)
+        _MessageActionItem(
+          icon: Icons.edit_outlined,
+          label: l10n.editMessage,
+          onTap: (dialogContext) {
+            Navigator.of(dialogContext).pop();
+            widget.onEdit!(message);
           },
         ),
       _MessageActionItem(

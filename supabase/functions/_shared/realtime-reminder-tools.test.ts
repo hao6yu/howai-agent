@@ -35,14 +35,60 @@ Deno.test("voice always offers create and only relevant management tools", () =>
       "reminders_create",
       "reminders_update",
       "reminders_resume",
+      "reminders_snooze",
+      "reminders_complete",
+      "reminders_pause",
+      "reminders_delete",
       "actions_confirm_pending",
       "actions_cancel_pending",
     ],
   );
-  const encoded = JSON.stringify(tools);
-  assert(encoded.includes("active"));
-  assert(encoded.includes("paused"));
-  assert(!encoded.includes("done"));
+  const reminderEnums = tools.flatMap((tool) => {
+    const properties = (tool.parameters as Record<string, unknown>)
+      ?.properties as Record<string, unknown> | undefined;
+    const id = properties?.reminder_id as Record<string, unknown> | undefined;
+    return (id?.enum as string[] | undefined) ?? [];
+  });
+  assert(reminderEnums.includes("active"));
+  assert(reminderEnums.includes("paused"));
+  assert(!reminderEnums.includes("done"));
+});
+
+Deno.test("lifecycle tools gate per status and recurrence like the chat tools", () => {
+  const recurring: RealtimeReminder = {
+    ...reminder("weekly", "paused"),
+    recurrence_rule: { frequency: "weekly", interval: 1, weekdays: [1] },
+  };
+  const pausedOnly = buildRealtimeReminderTools([
+    reminder("paused", "paused"),
+    recurring,
+  ]);
+  const pausedNames = pausedOnly.map((tool) => tool.name);
+  assert(!pausedNames.includes("reminders_pause"));
+  assert(pausedNames.includes("reminders_skip_next"));
+  assert(pausedNames.includes("reminders_resume"));
+  const skipNext = pausedOnly.find((tool) =>
+    tool.name === "reminders_skip_next"
+  );
+  assertEquals(
+    ((skipNext?.parameters as Record<string, unknown>)?.properties as Record<
+      string,
+      unknown
+    >)["reminder_id"],
+    { type: "string", enum: ["weekly"] },
+  );
+
+  const activeOnly = buildRealtimeReminderTools([reminder("active", "active")]);
+  const activeNames = activeOnly.map((tool) => tool.name);
+  assert(!activeNames.includes("reminders_resume"));
+  assert(!activeNames.includes("reminders_skip_next"));
+  assert(activeNames.includes("reminders_pause"));
+
+  const snooze = pausedOnly.find((tool) => tool.name === "reminders_snooze");
+  assertEquals(
+    (snooze?.parameters as Record<string, unknown>)?.required,
+    ["reminder_id", "expected_version", "snooze_minutes"],
+  );
 });
 
 Deno.test("voice with no saved reminders exposes only safe proposal creation", () => {

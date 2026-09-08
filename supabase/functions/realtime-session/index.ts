@@ -15,6 +15,11 @@ import {
   realtimeReminderContext,
 } from "../_shared/realtime-reminder-tools.ts";
 import {
+  buildRealtimeAutomationTools,
+  type RealtimeAutomation,
+  realtimeAutomationContext,
+} from "../_shared/realtime-automation-tools.ts";
+import {
   buildRealtimeWebSearchTools,
   REALTIME_WEB_SEARCH_TOOL_NAME,
 } from "../_shared/realtime-web-search.ts";
@@ -334,6 +339,7 @@ function sessionInstructions(
   localDateTime: string,
   reminderContext: string | null,
   personalContext: HowAiPersonalContext | null,
+  automationContext: string | null,
 ): string {
   const instructions = [
     HOWAI_CORE_INSTRUCTIONS,
@@ -361,6 +367,7 @@ When the call connects, greet the user in one short sentence. If preferred_name_
     `The user's current IANA timezone is ${timezone}; their local date and time is ${localDateTime}.`,
   ];
   if (reminderContext) instructions.push(reminderContext);
+  if (automationContext) instructions.push(automationContext);
   return instructions.filter(Boolean).join("\n\n");
 }
 
@@ -421,6 +428,74 @@ async function reminderToolConfiguration(
   return {
     tools: buildRealtimeReminderTools(reminders),
     context: realtimeReminderContext(reminders),
+  };
+}
+
+// Mirrors the automation-actions capability gate (paid entitlement plus the
+// automations feature flag, with market briefings behind their own flag) so
+// voice exposes exactly the tools the text chat exposes for this user.
+function automationFlagEnabled(
+  flag: { enabled?: boolean; payload?: unknown } | null,
+  internalCanary: boolean,
+): boolean {
+  const payload = flag?.payload && typeof flag.payload === "object"
+    ? flag.payload as Record<string, unknown>
+    : {};
+  return flag?.enabled === true &&
+    (payload.mode === "full" ||
+      (payload.mode === "internal" && internalCanary));
+}
+
+async function automationToolConfiguration(
+  user: AuthenticatedUser,
+  entitlement: TrustedEntitlement,
+): Promise<{
+  tools: readonly Readonly<Record<string, unknown>>[];
+  context: string | null;
+}> {
+  const empty = { tools: [], context: null };
+  if (user.isAnonymous || entitlement.cohort !== "paid") return empty;
+  const [{ data: flag, error: flagError }, { data: marketFlag }, {
+    data: automations,
+    error: automationsError,
+  }] = await Promise.all([
+    supabaseAdmin!
+      .from("feature_flags")
+      .select("enabled,payload")
+      .eq("key", "automations")
+      .maybeSingle(),
+    supabaseAdmin!
+      .from("feature_flags")
+      .select("enabled,payload")
+      .eq("key", "automation_market_data")
+      .maybeSingle(),
+    supabaseAdmin!
+      .from("automations")
+      .select(
+        "id,kind,title,status,version,timezone,start_local,schedule_rule,config,source_policy,delivery_preferences",
+      )
+      .eq("user_id", user.id)
+      .order("next_run_at")
+      .limit(30),
+  ]);
+  if (flagError) {
+    console.error("Realtime automation flag lookup failed", flagError);
+    return empty;
+  }
+  if (!automationFlagEnabled(flag, entitlement.internalCanary)) return empty;
+  if (automationsError) {
+    console.error(
+      "Realtime automation context lookup failed",
+      automationsError,
+    );
+    return empty;
+  }
+  const rows = (automations ?? []) as RealtimeAutomation[];
+  return {
+    tools: buildRealtimeAutomationTools(rows, {
+      allowMarket: automationFlagEnabled(marketFlag, entitlement.internalCanary),
+    }),
+    context: realtimeAutomationContext(rows),
   };
 }
 
@@ -536,6 +611,10 @@ Deno.serve(async (req: Request) => {
       user,
       entitlement.internalCanary,
     );
+    const automationConfiguration = await automationToolConfiguration(
+      user,
+      entitlement,
+    );
     let personalContext = user.isAnonymous
       ? null
       : await loadHowAiPersonalContext(supabaseAdmin, user.id);
@@ -550,6 +629,7 @@ Deno.serve(async (req: Request) => {
       ...buildRealtimeWebSearchTools(!user.isAnonymous),
       ...buildRealtimeProfileTools(!user.isAnonymous),
       ...reminderConfiguration.tools,
+      ...automationConfiguration.tools,
     ];
     const audioInputConfiguration = realtimeVoiceAudioInputConfiguration();
     const upstream = await fetch(OPENAI_CLIENT_SECRETS_URL, {
@@ -568,6 +648,7 @@ Deno.serve(async (req: Request) => {
             localDateTime,
             reminderConfiguration.context,
             personalContext,
+            automationConfiguration.context,
           ),
           tools: realtimeTools,
           tool_choice: "auto",

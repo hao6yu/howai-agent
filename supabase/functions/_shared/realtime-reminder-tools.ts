@@ -134,6 +134,36 @@ function resumeTool(
   };
 }
 
+/// id+version lifecycle tools (plan A1, commit 2.3 voice parity). Status
+/// filters mirror the chat definitions and the server-side validation so
+/// the voice model can only propose actions the backend will accept.
+function lifecycleTool(
+  name: string,
+  description: string,
+  reminders: readonly RealtimeReminder[],
+  extraProperties: Record<string, unknown> = {},
+  extraRequired: readonly string[] = [],
+): RealtimeFunctionTool {
+  return {
+    type: "function",
+    name,
+    description,
+    parameters: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        reminder_id: {
+          type: "string",
+          enum: reminders.map((reminder) => reminder.id),
+        },
+        expected_version: { type: "integer", minimum: 1 },
+        ...extraProperties,
+      },
+      required: ["reminder_id", "expected_version", ...extraRequired],
+    },
+  };
+}
+
 function confirmPendingActionTool(): RealtimeFunctionTool {
   return {
     type: "function",
@@ -189,10 +219,65 @@ export function buildRealtimeReminderTools(
     reminder.status !== "completed"
   );
   const paused = editable.filter((reminder) => reminder.status === "paused");
+  const active = editable.filter((reminder) => reminder.status === "active");
+  const recurring = editable.filter((reminder) =>
+    reminder.recurrence_rule !== null
+  );
   return [
     createTool(),
     ...(editable.length > 0 ? [updateTool(editable)] : []),
     ...(paused.length > 0 ? [resumeTool(paused)] : []),
+    ...(editable.length > 0
+      ? [
+        lifecycleTool(
+          "reminders_snooze",
+          "Propose postponing one saved reminder by a number of minutes. Choose the reminder that best matches the user. Approval is required.",
+          editable,
+          {
+            snooze_minutes: {
+              type: "integer",
+              minimum: 1,
+              maximum: 10080,
+              description:
+                "Minutes to add to the reminder's current next occurrence.",
+            },
+          },
+          ["snooze_minutes"],
+        ),
+        lifecycleTool(
+          "reminders_complete",
+          "Propose marking one saved reminder as done so it stops firing. Approval is required.",
+          editable,
+        ),
+      ]
+      : []),
+    ...(active.length > 0
+      ? [
+        lifecycleTool(
+          "reminders_pause",
+          "Propose pausing one active reminder so it stops firing until resumed. Approval is required.",
+          active,
+        ),
+      ]
+      : []),
+    ...(recurring.length > 0
+      ? [
+        lifecycleTool(
+          "reminders_skip_next",
+          "Propose skipping only the next occurrence of one recurring saved reminder, keeping the reminder active. Approval is required.",
+          recurring,
+        ),
+      ]
+      : []),
+    ...(editable.length > 0
+      ? [
+        lifecycleTool(
+          "reminders_delete",
+          "Propose permanently deleting one saved reminder. Use only when the user clearly asks to delete it. Approval is required.",
+          editable,
+        ),
+      ]
+      : []),
     confirmPendingActionTool(),
     cancelPendingActionTool(),
   ];
@@ -217,5 +302,5 @@ export function realtimeReminderContext(
     ? "The user has no active or paused reminders."
     : `Existing reminders supplied by the trusted app state: ${
       JSON.stringify(visible)
-    }`;
+    }. When the user asks to postpone, finish, pause, skip the next occurrence of, or delete a saved reminder, call the matching management tool with its exact reminder_id and expected_version instead of creating a new reminder. No action takes effect until the user approves the proposal.`;
 }

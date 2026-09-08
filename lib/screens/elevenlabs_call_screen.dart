@@ -24,6 +24,7 @@ import '../services/elevenlabs_voice_session_service.dart';
 import '../services/openai_realtime_voice_service.dart';
 import '../services/personal_memory_service.dart';
 import '../services/profile_name_service.dart';
+import '../services/automation_service.dart';
 import '../services/reminder_service.dart';
 import '../services/subscription_service.dart';
 import '../services/voice_action_approval.dart';
@@ -82,6 +83,7 @@ class _ElevenLabsCallScreenState extends State<ElevenLabsCallScreen>
   final DatabaseService _databaseService = DatabaseService();
   final VoiceCallUsageService _usageService = VoiceCallUsageService();
   final ReminderService _reminderService = ReminderService();
+  final AutomationService _automationService = AutomationService();
   final VoiceWebSearchService _voiceWebSearchService = VoiceWebSearchService();
   final ProfileNameService _profileNameService = ProfileNameService();
   VoiceSessionService? _voiceSessionService;
@@ -447,14 +449,24 @@ class _ElevenLabsCallScreenState extends State<ElevenLabsCallScreen>
     }
 
     try {
-      final proposal = await _reminderService.proposeToolCall(
-        {
-          'name': call.name,
-          'arguments': call.arguments,
-          'call_id': call.callId,
-        },
-        origin: AgentActionOrigin.voice,
-      );
+      final toolCallPayload = <String, dynamic>{
+        'name': call.name,
+        'arguments': call.arguments,
+        'call_id': call.callId,
+      };
+      // Voice parity (plan A1, commit 2.3): the same tool names the chat
+      // path uses arrive here; automation verbs belong to the automation
+      // service, reminder create/update/lifecycle to the reminder service.
+      // The decide step already routes by the proposal's action prefix.
+      final proposal = call.name.startsWith('automations_')
+          ? await _automationService.proposeToolCall(
+              toolCallPayload,
+              origin: AgentActionOrigin.voice,
+            )
+          : await _reminderService.proposeToolCall(
+              toolCallPayload,
+              origin: AgentActionOrigin.voice,
+            );
       _setStateIfMounted(() {
         _pendingVoiceProposal = proposal;
         _pendingVoiceToolCall = call;
@@ -478,6 +490,8 @@ class _ElevenLabsCallScreenState extends State<ElevenLabsCallScreen>
         {
           'status': 'failed',
           'message': error is ReminderServiceException
+              ? error.message
+              : error is AutomationServiceException
               ? error.message
               : 'The action proposal could not be prepared.',
         },

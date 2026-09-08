@@ -79,29 +79,48 @@ class AutomationService {
   }) async {
     _requireSignedInUser();
     final toolName = toolCall['name']?.toString();
-    if (toolName != 'automations_create_news_briefing' &&
-        toolName != 'automations_create_market_briefing') {
+    // Create tools carry the kind; management tool names map onto the
+    // server action types (plan A1, commit 2.1). The per-kind update tool
+    // names collapse to `automations_update` — the server derives kind
+    // from the stored row and must not receive a kind argument.
+    const createToolKinds = {
+      'automations_create_news_briefing': 'news_briefing',
+      'automations_create_market_briefing': 'market_briefing',
+    };
+    const managementToolActions = {
+      'automations_update_news_briefing': 'automations_update',
+      'automations_update_market_briefing': 'automations_update',
+      'automations_pause': 'automations_pause',
+      'automations_resume': 'automations_resume',
+      'automations_run_now': 'automations_run_now',
+      'automations_delete': 'automations_delete',
+    };
+    final arguments = _map(toolCall['arguments']);
+    final createKind = createToolKinds[toolName];
+    final managementAction = managementToolActions[toolName];
+    if (createKind == null && managementAction == null) {
       throw const AutomationServiceException('Unsupported Automation tool.');
     }
-    final arguments = _map(toolCall['arguments']);
-    arguments['kind'] = toolName == 'automations_create_news_briefing'
-        ? 'news_briefing'
-        : 'market_briefing';
+    final actionType = createKind == null ? managementAction! : 'automations_create';
+    if (createKind != null) {
+      arguments['kind'] = createKind;
+    }
     final callId = toolCall['call_id']?.toString().trim();
     try {
       final response = await _client.functions.invoke(
         'automation-actions',
         body: {
           'operation': 'propose',
-          'action_type': 'automations_create',
+          'action_type': actionType,
           'arguments': arguments,
           'origin': origin.name,
           'conversation_id': conversationId,
           'idempotency_key': callId == null || callId.isEmpty
-              ? 'app:automations_create:${DateTime.now().toUtc().microsecondsSinceEpoch}'
+              ? 'app:$actionType:${DateTime.now().toUtc().microsecondsSinceEpoch}'
               : 'openai:$callId',
           'replaces_proposal_id':
-              replacesProposal?.actionType == 'automations_create'
+              actionType == 'automations_create' &&
+                      replacesProposal?.actionType == 'automations_create'
                   ? replacesProposal?.proposalId
                   : null,
         },

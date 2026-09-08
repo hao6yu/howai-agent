@@ -171,4 +171,44 @@ class GeneratedAutomation {
     }
     return kindLabel;
   }
+
+  String get _frequencyStorageName => switch (schedule.frequency) {
+    GeneratedAutomationFrequency.once => 'once',
+    GeneratedAutomationFrequency.daily => 'daily',
+    GeneratedAutomationFrequency.weekly => 'weekly',
+    GeneratedAutomationFrequency.marketDays => 'market_days',
+  };
+
+  String get _localStartTimestamp {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final value = startLocal;
+    return '${value.year.toString().padLeft(4, '0')}-'
+        '${two(value.month)}-${two(value.day)}'
+        'T${two(value.hour)}:${two(value.minute)}:${two(value.second)}';
+  }
+
+  /// Bounded, user-owned state supplied to the Automation management tools
+  /// (plan A1, commit 2.1). The create-shaped keys let the model edit an
+  /// Automation without guessing; the backend re-validates ownership,
+  /// version, status, and every field before anything is executed.
+  Map<String, dynamic> agentManagementContext() => {
+    'automation_id': id,
+    'expected_version': version,
+    'status': status.name,
+    'kind': kind == GeneratedAutomationKind.newsBriefing
+        ? 'news_briefing'
+        : 'market_briefing',
+    'title': title,
+    'timezone': timezone,
+    'start_local': _localStartTimestamp,
+    'schedule': {
+      'frequency': _frequencyStorageName,
+      'interval': schedule.interval,
+      'weekdays': schedule.weekdays,
+      'ends_at': schedule.endsAt?.toUtc().toIso8601String(),
+    },
+    'config': config,
+    'source_policy': sourcePolicy,
+    'delivery_preferences': deliveryPreferences,
+  };
 }

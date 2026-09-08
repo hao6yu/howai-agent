@@ -133,9 +133,19 @@ class ReminderService {
     ActionProposal? replacesProposal,
   }) {
     final actionType = toolCall['name']?.toString();
-    if (actionType != 'reminders_create' &&
-        actionType != 'reminders_update' &&
-        actionType != 'reminders_resume') {
+    // Tool names match the server action types 1:1, lifecycle included
+    // (plan A1, commit 2.1); the Edge Function validates arguments.
+    const supportedToolNames = {
+      'reminders_create',
+      'reminders_update',
+      'reminders_resume',
+      'reminders_snooze',
+      'reminders_complete',
+      'reminders_pause',
+      'reminders_skip_next',
+      'reminders_delete',
+    };
+    if (!supportedToolNames.contains(actionType)) {
       throw const ReminderServiceException('Unsupported reminder tool call.');
     }
     final supportedActionType = actionType!;

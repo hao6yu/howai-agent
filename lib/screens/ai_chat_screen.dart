@@ -801,6 +801,7 @@ class _AiChatScreenState extends State<AiChatScreen>
     Map<String, dynamic>? pendingReminderDraft,
     Map<String, dynamic>? pendingAutomationDraft,
     List<Map<String, dynamic>> existingReminders = const [],
+    List<Map<String, dynamic>> existingAutomations = const [],
     void Function(StreamEvent event)? onStreamError,
   }) async {
     final timestamp = DateTime.now().toIso8601String();
@@ -871,6 +872,7 @@ class _AiChatScreenState extends State<AiChatScreen>
         pendingReminderDraft: pendingReminderDraft,
         pendingAutomationDraft: pendingAutomationDraft,
         existingReminders: existingReminders,
+        existingAutomations: existingAutomations,
         conversationCacheKey: conversationCacheKey,
       );
 
@@ -1487,6 +1489,15 @@ class _AiChatScreenState extends State<AiChatScreen>
                 .map((reminder) => reminder.agentUpdateContext())
                 .toList(growable: false)
           : <Map<String, dynamic>>[];
+      // Saved-Automation state for the management tools (plan A1,
+      // commit 2.1). Completed rows stay in the list because delete is
+      // allowed on them; the per-tool enums filter by status/kind.
+      final existingAutomations = allowAutomationActions
+          ? reminderProvider.automations
+                .take(30)
+                .map((automation) => automation.agentManagementContext())
+                .toList(growable: false)
+          : <Map<String, dynamic>>[];
 
       // Hosted tools are available in both response paths. OpenAI infers
       // whether image generation is needed from the conversation.
@@ -1535,6 +1546,7 @@ class _AiChatScreenState extends State<AiChatScreen>
           pendingReminderDraft: pendingReminderProposal?.arguments,
           pendingAutomationDraft: pendingAutomationProposal?.arguments,
           existingReminders: existingReminders,
+          existingAutomations: existingAutomations,
           conversationCacheKey: conversationCacheKey,
           onStreamError: (event) => streamingFailure = event,
         );
@@ -1566,6 +1578,7 @@ class _AiChatScreenState extends State<AiChatScreen>
           pendingAutomationDraft: pendingAutomationProposal?.arguments,
           conversationCacheKey: conversationCacheKey,
           existingReminders: existingReminders,
+          existingAutomations: existingAutomations,
         );
       }
 
@@ -1725,7 +1738,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                 ? AgentActionOrigin.voice
                 : AgentActionOrigin.text;
             final isAutomation =
-                actionName?.startsWith('automations_create_') == true;
+                actionName?.startsWith('automations_') == true;
             final proposal = isAutomation
                 ? await _automationService.proposeToolCall(
                     actionToolCall,
@@ -1744,16 +1757,31 @@ class _AiChatScreenState extends State<AiChatScreen>
             if (mounted) {
               setState(() => _pendingActionProposal = proposal);
             }
+            const reminderLifecycleNames = {
+              'reminders_snooze',
+              'reminders_complete',
+              'reminders_pause',
+              'reminders_skip_next',
+              'reminders_delete',
+            };
             if (isAutomation) {
-              aiText = pendingAutomationProposal == null
-                  ? 'I drafted this Automation. Review it below before I activate it.'
-                  : 'I updated this Automation draft. Review the changes below.';
+              if (actionName?.startsWith('automations_create_') == true) {
+                aiText = pendingAutomationProposal == null
+                    ? 'I drafted this Automation. Review it below before I activate it.'
+                    : 'I updated this Automation draft. Review the changes below.';
+              } else {
+                aiText =
+                    'I prepared this Automation change. Review it below before it takes effect.';
+              }
             } else if (actionName == 'reminders_update') {
               aiText =
                   'I prepared the reminder update. Review the changes below before I save it.';
             } else if (actionName == 'reminders_resume') {
               aiText =
                   'I found the paused reminder. Review it below before I turn it back on.';
+            } else if (reminderLifecycleNames.contains(actionName)) {
+              aiText =
+                  'I prepared this reminder change. Review it below before it takes effect.';
             } else if (pendingReminderProposal != null) {
               aiText =
                   'I updated this reminder. Review the changes below before I save it.';
@@ -1764,12 +1792,10 @@ class _AiChatScreenState extends State<AiChatScreen>
           } catch (error) {
             if (aiText.trim().isEmpty) {
               aiText =
-                  actionToolCall['name']?.toString().startsWith(
-                        'automations_create_',
-                      ) ==
-                      true
-                  ? 'I could not prepare that Automation. Please check the schedule and try again.'
-                  : 'I could not prepare that reminder. Please check the time and try again.';
+                  actionToolCall['name']?.toString().startsWith('automations_') ==
+                          true
+                      ? 'I could not prepare that Automation. Please check the schedule and try again.'
+                      : 'I could not prepare that reminder. Please check the time and try again.';
             }
             debugPrint('[ChatScreen] Action proposal failed: $error');
           }

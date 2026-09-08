@@ -40,24 +40,24 @@ test('parses the HowAI app version and numeric build', () => {
   });
 });
 
-test('accepts the 2.0.5 release line and later build numbers', () => {
+test('accepts the 2.0.7 release line and later build numbers', () => {
   assert.equal(
-    validateReleaseVersion('version: 2.0.5+50\n').build,
-    50,
+    validateReleaseVersion('version: 2.0.7+54\n').build,
+    54,
   );
 });
 
-test('rejects the previous 2.0.4 release line', () => {
+test('rejects the previous 2.0.6 release line', () => {
   assert.throws(
-    () => validateReleaseVersion('version: 2.0.4+99\n'),
-    /requires version 2\.0\.5/,
+    () => validateReleaseVersion('version: 2.0.6+99\n'),
+    /requires version 2\.0\.7/,
   );
 });
 
 test('rejects a reused build number', () => {
   assert.throws(
-    () => validateReleaseVersion('version: 2.0.5+49\n'),
-    /requires build 50 or newer/,
+    () => validateReleaseVersion('version: 2.0.7+53\n'),
+    /requires build 54 or newer/,
   );
 });
 

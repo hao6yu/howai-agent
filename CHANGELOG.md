@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.7+54 — 2026-09-08
+
+### Fixed
+
+- Deleting a single chat message now removes exactly that message. It
+  previously deleted the message **and every older message in the entire
+  profile**, across all conversations (data-loss bug; the removed history
+  could not be recovered by the app).
+- Message deletion now has coherent sync semantics: deletions are
+  journaled locally (database schema v23 tombstone ledger), are never
+  resurrected by sync downloads, and are replayed to the server until it
+  confirms the row is gone. Deploy
+  `supabase/migrations/20260907000000_message_delete_rls_policy.sql`
+  before shipping builds with this change, or remote deletes stay pending
+  (locally deleted messages do not come back either way).
+- Long conversation histories paginate again. Conversations of 100+
+  messages previously hid everything older than the first 100 behind a
+  page-size mismatch that reported "no more history" on first open.
+- Subscription screens no longer assert "First month free" / "Start free
+  month today" unconditionally: the claims render only when the store's
+  own product data reports a qualifying free-month introductory offer.
+
 ## 2.0.5+50 — 2026-08-25
 
 ### Fixed

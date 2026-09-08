@@ -3064,4 +3064,19 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Tingkat yang lebih tinggi memerlukan waktu dan token penalaran lebih banyak.';
+
+  @override
+  String get deleteAccount => 'Hapus akun';
+
+  @override
+  String get deleteAccountTitle => 'Hapus akun Anda?';
+
+  @override
+  String get deleteAccountWarning => 'Semua data server yang terkait akun Anda dihapus permanen: percakapan, pesan, lampiran, memori, pengingat, dan automasi. Langganan toko tidak dibatalkan — batalkan di Google Play atau App Store untuk menghentikan penagihan.';
+
+  @override
+  String get deleteAccountConfirm => 'Hapus akun';
+
+  @override
+  String get deleteAccountFailed => 'Gagal menghapus akun. Silakan coba lagi.';
 }

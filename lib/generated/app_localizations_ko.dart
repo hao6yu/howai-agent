@@ -3064,4 +3064,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => '높은 수준일수록 더 오래 걸리고 더 많은 추론 토큰을 사용합니다.';
+
+  @override
+  String get deleteAccount => '계정 삭제';
+
+  @override
+  String get deleteAccountTitle => '계정을 삭제할까요?';
+
+  @override
+  String get deleteAccountWarning => '계정에 연결된 모든 서버 데이터가 영구적으로 삭제됩니다: 대화, 메시지, 첨부 파일, 기억, 알림, 자동화. 스토어 구독은 취소되지 않습니다. 향후 결제를 막으려면 Google Play 또는 App Store에서 취소하세요.';
+
+  @override
+  String get deleteAccountConfirm => '계정 삭제';
+
+  @override
+  String get deleteAccountFailed => '계정을 삭제하지 못했습니다. 다시 시도해 주세요.';
 }

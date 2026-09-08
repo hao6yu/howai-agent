@@ -1120,5 +1120,10 @@
   "knowledgeHubSuggestedDescription": "Reveja os detalhes inferidos pelo HowAI antes de serem usados.",
   "knowledgeHubSuggestionAdd": "Adicionar",
   "knowledgeHubSuggestionDismiss": "Ignorar",
-  "knowledgeHubSuggestionReviewFailed": "Não foi possível atualizar a memória sugerida."
+  "knowledgeHubSuggestionReviewFailed": "Não foi possível atualizar a memória sugerida.",
+  "deleteAccount": "Eliminar conta",
+  "deleteAccountTitle": "Eliminar a sua conta?",
+  "deleteAccountWarning": "Todos os dados do servidor associados à sua conta são eliminados permanentemente: conversas, mensagens, anexos, memórias, lembretes e automatizações. As subscrições das lojas não são canceladas — cancele-as na Google Play ou na App Store para evitar cobranças futuras.",
+  "deleteAccountConfirm": "Eliminar conta",
+  "deleteAccountFailed": "Não foi possível eliminar a conta. Tente novamente."
 }

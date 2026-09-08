@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "HowAI が推測した情報を使用する前に確認します。",
   "knowledgeHubSuggestionAdd": "追加",
   "knowledgeHubSuggestionDismiss": "却下",
-  "knowledgeHubSuggestionReviewFailed": "提案されたメモリを更新できませんでした。"
+  "knowledgeHubSuggestionReviewFailed": "提案されたメモリを更新できませんでした。",
+  "deleteAccount": "アカウントを削除",
+  "deleteAccountTitle": "アカウントを削除しますか？",
+  "deleteAccountWarning": "アカウントに関連付けられたすべてのサーバーデータ（会話、メッセージ、添付ファイル、メモリ、リマインダー、オートメーション）が完全に削除されます。ストアの定期購入はキャンセルされません。今後の課金を防ぐには Google Play または App Store でキャンセルしてください。",
+  "deleteAccountConfirm": "アカウントを削除",
+  "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
 }

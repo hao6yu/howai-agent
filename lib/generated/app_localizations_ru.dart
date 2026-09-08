@@ -3064,4 +3064,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Более высокие уровни работают дольше и используют больше токенов рассуждения.';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить аккаунт?';
+
+  @override
+  String get deleteAccountWarning => 'Все данные на сервере, связанные с аккаунтом, будут безвозвратно удалены: переписки, сообщения, вложения, воспоминания, напоминания и автоматизации. Подписки в магазинах не отменяются — отмените их в Google Play или App Store, чтобы прекратить списания.';
+
+  @override
+  String get deleteAccountConfirm => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountFailed => 'Не удалось удалить аккаунт. Повторите попытку.';
 }

@@ -3064,4 +3064,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'تستغرق المستويات الأعلى وقتًا أطول وتستخدم رموز استدلال أكثر.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountWarning => 'سيتم حذف جميع بيانات الخادم المرتبطة بحسابك نهائيًا: المحادثات، الرسائل، المرفقات، الذكريات، التذكيرات، وأتمتة المهام. لا تُلغى اشتراكات المتاجر تلقائيًا — ألغِ الاشتراك في Google Play أو App Store لتجنب أي رسوم لاحقة.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف الحساب';
+
+  @override
+  String get deleteAccountFailed => 'تعذّر حذف الحساب. يرجى إعادة المحاولة.';
 }

@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Revisa los datos que HowAI dedujo antes de usarlos.",
   "knowledgeHubSuggestionAdd": "Añadir",
   "knowledgeHubSuggestionDismiss": "Descartar",
-  "knowledgeHubSuggestionReviewFailed": "No se pudo actualizar ese recuerdo sugerido."
+  "knowledgeHubSuggestionReviewFailed": "No se pudo actualizar ese recuerdo sugerido.",
+  "deleteAccount": "Eliminar cuenta",
+  "deleteAccountTitle": "¿Eliminar tu cuenta?",
+  "deleteAccountWarning": "Todos los datos asociados a tu cuenta se eliminan de forma permanente: conversaciones, mensajes, archivos adjuntos, recuerdos, recordatorios y automatizaciones. Las suscripciones de las tiendas no se cancelan: cancélalas en Google Play o App Store para evitar futuros cargos.",
+  "deleteAccountConfirm": "Eliminar cuenta",
+  "deleteAccountFailed": "No se pudo eliminar la cuenta. Inténtalo de nuevo."
 }

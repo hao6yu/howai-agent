@@ -1120,5 +1120,10 @@
   "knowledgeHubSuggestedDescription": "Tinjau detail yang disimpulkan HowAI sebelum digunakan.",
   "knowledgeHubSuggestionAdd": "Tambah",
   "knowledgeHubSuggestionDismiss": "Abaikan",
-  "knowledgeHubSuggestionReviewFailed": "Memori yang disarankan tidak dapat diperbarui."
+  "knowledgeHubSuggestionReviewFailed": "Memori yang disarankan tidak dapat diperbarui.",
+  "deleteAccount": "Hapus akun",
+  "deleteAccountTitle": "Hapus akun Anda?",
+  "deleteAccountWarning": "Semua data server yang terkait akun Anda dihapus permanen: percakapan, pesan, lampiran, memori, pengingat, dan automasi. Langganan toko tidak dibatalkan — batalkan di Google Play atau App Store untuk menghentikan penagihan.",
+  "deleteAccountConfirm": "Hapus akun",
+  "deleteAccountFailed": "Gagal menghapus akun. Silakan coba lagi."
 }

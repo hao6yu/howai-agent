@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "在使用 HowAI 推論的資訊前先進行檢視。",
   "knowledgeHubSuggestionAdd": "新增",
   "knowledgeHubSuggestionDismiss": "忽略",
-  "knowledgeHubSuggestionReviewFailed": "無法更新該建議記憶。"
+  "knowledgeHubSuggestionReviewFailed": "無法更新該建議記憶。",
+  "deleteAccount": "刪除帳戶",
+  "deleteAccountTitle": "確定要刪除您的帳戶？",
+  "deleteAccountWarning": "與您的帳戶關聯的所有伺服器資料將被永久刪除：對話、訊息、附件、記憶、提醒與自動化。商店訂閱不會取消——請在 Google Play 或 App Store 中取消訂閱，以避免後續扣款。",
+  "deleteAccountConfirm": "刪除帳戶",
+  "deleteAccountFailed": "刪除帳戶失敗，請再試一次。"
 }

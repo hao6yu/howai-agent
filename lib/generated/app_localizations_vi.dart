@@ -3064,4 +3064,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Mức cao hơn mất nhiều thời gian và dùng nhiều token suy luận hơn.';
+
+  @override
+  String get deleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get deleteAccountTitle => 'Xóa tài khoản của bạn?';
+
+  @override
+  String get deleteAccountWarning => 'Mọi dữ liệu máy chủ gắn với tài khoản của bạn sẽ bị xóa vĩnh viễn: cuộc trò chuyện, tin nhắn, tệp đính kèm, ký ức, lời nhắc và tự động hóa. Đăng ký trên cửa hàng không bị hủy — hãy hủy trong Google Play hoặc App Store để tránh bị tính phí sau này.';
+
+  @override
+  String get deleteAccountConfirm => 'Xóa tài khoản';
+
+  @override
+  String get deleteAccountFailed => 'Không xóa được tài khoản. Vui lòng thử lại.';
 }

@@ -3064,4 +3064,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => '高いレベルほど時間がかかり、推論トークンを多く使用します。';
+
+  @override
+  String get deleteAccount => 'アカウントを削除';
+
+  @override
+  String get deleteAccountTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get deleteAccountWarning => 'アカウントに関連付けられたすべてのサーバーデータ（会話、メッセージ、添付ファイル、メモリ、リマインダー、オートメーション）が完全に削除されます。ストアの定期購入はキャンセルされません。今後の課金を防ぐには Google Play または App Store でキャンセルしてください。';
+
+  @override
+  String get deleteAccountConfirm => 'アカウントを削除';
+
+  @override
+  String get deleteAccountFailed => 'アカウントを削除できませんでした。もう一度お試しください。';
 }

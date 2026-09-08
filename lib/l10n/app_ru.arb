@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Проверьте сведения, которые HowAI вывел, прежде чем они будут использованы.",
   "knowledgeHubSuggestionAdd": "Добавить",
   "knowledgeHubSuggestionDismiss": "Отклонить",
-  "knowledgeHubSuggestionReviewFailed": "Не удалось обновить предложенное воспоминание."
+  "knowledgeHubSuggestionReviewFailed": "Не удалось обновить предложенное воспоминание.",
+  "deleteAccount": "Удалить аккаунт",
+  "deleteAccountTitle": "Удалить аккаунт?",
+  "deleteAccountWarning": "Все данные на сервере, связанные с аккаунтом, будут безвозвратно удалены: переписки, сообщения, вложения, воспоминания, напоминания и автоматизации. Подписки в магазинах не отменяются — отмените их в Google Play или App Store, чтобы прекратить списания.",
+  "deleteAccountConfirm": "Удалить аккаунт",
+  "deleteAccountFailed": "Не удалось удалить аккаунт. Повторите попытку."
 }

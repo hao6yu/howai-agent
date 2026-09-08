@@ -3064,4 +3064,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Los niveles más altos tardan más y usan más tokens de razonamiento.';
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountWarning => 'Todos los datos asociados a tu cuenta se eliminan de forma permanente: conversaciones, mensajes, archivos adjuntos, recuerdos, recordatorios y automatizaciones. Las suscripciones de las tiendas no se cancelan: cancélalas en Google Play o App Store para evitar futuros cargos.';
+
+  @override
+  String get deleteAccountConfirm => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountFailed => 'No se pudo eliminar la cuenta. Inténtalo de nuevo.';
 }

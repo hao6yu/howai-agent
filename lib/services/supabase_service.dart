@@ -228,13 +228,19 @@ class SupabaseService {
     }
   }
 
-  // Delete user account
+  // Delete the remote account via the delete-account Edge Function, which
+  // cascades every owned server row and sweeps attachment storage before
+  // removing the auth user. Throws on any failure so the caller keeps the
+  // session intact and can retry. On success the local sign-out is issued.
   Future<void> deleteAccount() async {
     try {
-      // Note: This requires additional server-side logic
-      // For now, just sign out
-      await signOut();
-      debugPrint('[SupabaseService] Account deletion initiated');
+      final response = await _client.functions
+          .invoke('delete-account', body: const {'confirm': true})
+          .timeout(const Duration(seconds: 45));
+      if (response.status != 200) {
+        throw Exception('Account deletion rejected (${response.status}).');
+      }
+      debugPrint('[SupabaseService] Account deleted');
     } catch (e) {
       debugPrint('[SupabaseService] Delete account error: $e');
       rethrow;

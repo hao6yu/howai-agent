@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "HowAI’ın çıkardığı ayrıntıları kullanılmadan önce inceleyin.",
   "knowledgeHubSuggestionAdd": "Ekle",
   "knowledgeHubSuggestionDismiss": "Reddet",
-  "knowledgeHubSuggestionReviewFailed": "Önerilen anı güncellenemedi."
+  "knowledgeHubSuggestionReviewFailed": "Önerilen anı güncellenemedi.",
+  "deleteAccount": "Hesabı sil",
+  "deleteAccountTitle": "Hesabınız silinsin mi?",
+  "deleteAccountWarning": "Hesabınıza bağlı tüm sunucu verileri kalıcı olarak silinir: sohbetler, mesajlar, ekler, anılar, hatırlatıcılar ve otomasyonlar. Mağaza abonelikleri iptal edilmez — gelecekteki ücretlendirmeleri önlemek için Google Play veya App Store üzerinden iptal edin.",
+  "deleteAccountConfirm": "Hesabı sil",
+  "deleteAccountFailed": "Hesap silinemedi. Lütfen tekrar deneyin."
 }

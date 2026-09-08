@@ -3064,6 +3064,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => '级别越高，耗时越长，并会使用更多推理令牌。';
+
+  @override
+  String get deleteAccount => '删除账户';
+
+  @override
+  String get deleteAccountTitle => '删除您的账户？';
+
+  @override
+  String get deleteAccountWarning => '与您账户关联的所有服务器数据将被永久删除：对话、消息、附件、记忆、提醒和自动化。商店订阅不会自动取消——请在 Google Play 或 App Store 中取消，以避免后续扣费。';
+
+  @override
+  String get deleteAccountConfirm => '删除账户';
+
+  @override
+  String get deleteAccountFailed => '账户删除失败，请重试。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -6126,4 +6141,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get thinkingLevelNote => '級別越高，耗時越長，並會使用更多推理權杖。';
+
+  @override
+  String get deleteAccount => '刪除帳戶';
+
+  @override
+  String get deleteAccountTitle => '確定要刪除您的帳戶？';
+
+  @override
+  String get deleteAccountWarning => '與您的帳戶關聯的所有伺服器資料將被永久刪除：對話、訊息、附件、記憶、提醒與自動化。商店訂閱不會取消——請在 Google Play 或 App Store 中取消訂閱，以避免後續扣款。';
+
+  @override
+  String get deleteAccountConfirm => '刪除帳戶';
+
+  @override
+  String get deleteAccountFailed => '刪除帳戶失敗，請再試一次。';
 }

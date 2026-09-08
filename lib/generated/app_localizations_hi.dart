@@ -3064,4 +3064,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'ऊँचे स्तरों में अधिक समय और अधिक रीजनिंग टोकन लगते हैं।';
+
+  @override
+  String get deleteAccount => 'खाता हटाएँ';
+
+  @override
+  String get deleteAccountTitle => 'अपना खाता हटाएँ?';
+
+  @override
+  String get deleteAccountWarning => 'आपके खाते से जुड़ा सारा सर्वर डेटा स्थायी रूप से हटा दिया जाएगा: वार्तालाप, संदेश, अटैचमेंट, यादें, रिमाइंडर और ऑटोमेशन। स्टोर सब्सक्रिप्शन रद्द नहीं होते — आगे शुल्क रोकने के लिए Google Play या App Store में रद्द करें।';
+
+  @override
+  String get deleteAccountConfirm => 'खाता हटाएँ';
+
+  @override
+  String get deleteAccountFailed => 'खाता हटाना विफल रहा। कृपया फिर कोशिश करें।';
 }

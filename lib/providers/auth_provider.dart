@@ -332,6 +332,29 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  // Permanently delete the account: remove all server data (the Edge
+  // Function cascades every owned row and sweeps attachment storage), then
+  // drop the local profile database and sign out. Store subscriptions are
+  // NOT cancelled by this; the Settings confirmation copy says so.
+  Future<bool> deleteAccount() async {
+    try {
+      _errorMessage = null;
+      _isLoading = true;
+      notifyListeners();
+      // Server first: if this throws, nothing local is touched and the
+      // user stays signed in to retry.
+      await _supabaseService.deleteAccount();
+      // Local wipe + sign out reuse the audited teardown paths.
+      await _profileProvider.resetDatabase();
+      return await signOut();
+    } catch (e) {
+      _isLoading = false;
+      _errorMessage = _getErrorMessage(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
   // Reset password
   Future<bool> resetPassword(String email) async {
     try {

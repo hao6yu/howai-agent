@@ -3064,6 +3064,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Os níveis mais altos demoram mais e usam mais tokens de raciocínio.';
+
+  @override
+  String get deleteAccount => 'Eliminar conta';
+
+  @override
+  String get deleteAccountTitle => 'Eliminar a sua conta?';
+
+  @override
+  String get deleteAccountWarning => 'Todos os dados do servidor associados à sua conta são eliminados permanentemente: conversas, mensagens, anexos, memórias, lembretes e automatizações. As subscrições das lojas não são canceladas — cancele-as na Google Play ou na App Store para evitar cobranças futuras.';
+
+  @override
+  String get deleteAccountConfirm => 'Eliminar conta';
+
+  @override
+  String get deleteAccountFailed => 'Não foi possível eliminar a conta. Tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6126,4 +6141,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get thinkingLevelNote => 'Os níveis mais altos demoram mais e usam mais tokens de raciocínio.';
+
+  @override
+  String get deleteAccount => 'Excluir conta';
+
+  @override
+  String get deleteAccountTitle => 'Excluir sua conta?';
+
+  @override
+  String get deleteAccountWarning => 'Todos os dados do servidor associados à sua conta são excluídos permanentemente: conversas, mensagens, anexos, memórias, lembretes e automações. As assinaturas das lojas não são canceladas — cancele no Google Play ou na App Store para evitar cobranças futuras.';
+
+  @override
+  String get deleteAccountConfirm => 'Excluir conta';
+
+  @override
+  String get deleteAccountFailed => 'Falha ao excluir a conta. Tente novamente.';
 }

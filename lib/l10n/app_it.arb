@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Esamina i dettagli dedotti da HowAI prima che vengano usati.",
   "knowledgeHubSuggestionAdd": "Aggiungi",
   "knowledgeHubSuggestionDismiss": "Ignora",
-  "knowledgeHubSuggestionReviewFailed": "Impossibile aggiornare il ricordo suggerito."
+  "knowledgeHubSuggestionReviewFailed": "Impossibile aggiornare il ricordo suggerito.",
+  "deleteAccount": "Elimina account",
+  "deleteAccountTitle": "Eliminare l'account?",
+  "deleteAccountWarning": "Tutti i dati del server collegati all'account vengono eliminati definitivamente: conversazioni, messaggi, allegati, ricordi, promemoria e automazioni. Gli abbonamenti agli store non vengono annullati: annullali su Google Play o App Store per evitare addebiti futuri.",
+  "deleteAccountConfirm": "Elimina account",
+  "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
 }

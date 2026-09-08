@@ -97,6 +97,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _buildProfileRow(),
         _buildDivider(),
         _buildAIPersonalityRow(),
+        Consumer<AuthProvider>(
+          builder: (context, auth, _) {
+            // App Store 5.1.1(v): email accounts can be deleted in-app.
+            // Anonymous API sessions sign out instead of deleting.
+            if (!auth.hasSyncAccount) return const SizedBox.shrink();
+            return Column(
+              children: [
+                _buildDivider(),
+                _buildNavItem(
+                  icon: Icons.delete_forever_outlined,
+                  iconColor: Colors.redAccent,
+                  title: AppLocalizations.of(context)!.deleteAccount,
+                  onTap: () => _showDeleteAccountDialog(),
+                ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -822,6 +840,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showDeleteAccountDialog() {
+    final authProvider = context.read<AuthProvider>();
+    final l10n = AppLocalizations.of(context)!;
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        var deleting = false;
+        return StatefulBuilder(
+          builder: (context, setDialogState) => AlertDialog(
+            title: Text(l10n.deleteAccountTitle),
+            content: Text(l10n.deleteAccountWarning),
+            actions: [
+              TextButton(
+                onPressed:
+                    deleting ? null : () => Navigator.pop(dialogContext),
+                child: Text(l10n.cancel),
+              ),
+              TextButton(
+                onPressed: deleting
+                    ? null
+                    : () async {
+                        setDialogState(() => deleting = true);
+                        final deleted = await authProvider.deleteAccount();
+                        if (!dialogContext.mounted) return;
+                        Navigator.pop(dialogContext);
+                        if (!deleted) {
+                          _showSnackBar(
+                            authProvider.errorMessage ??
+                                l10n.deleteAccountFailed,
+                            Colors.red,
+                          );
+                        }
+                      },
+                style: TextButton.styleFrom(
+                  foregroundColor: deleting ? Colors.grey : Colors.red,
+                ),
+                child: deleting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.deleteAccountConfirm),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

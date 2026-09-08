@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Examinez les informations déduites par HowAI avant leur utilisation.",
   "knowledgeHubSuggestionAdd": "Ajouter",
   "knowledgeHubSuggestionDismiss": "Ignorer",
-  "knowledgeHubSuggestionReviewFailed": "Impossible de mettre à jour ce souvenir suggéré."
+  "knowledgeHubSuggestionReviewFailed": "Impossible de mettre à jour ce souvenir suggéré.",
+  "deleteAccount": "Supprimer le compte",
+  "deleteAccountTitle": "Supprimer votre compte ?",
+  "deleteAccountWarning": "Toutes les données associées à votre compte sont définitivement supprimées : conversations, messages, pièces jointes, souvenirs, rappels et automatisations. Les abonnements aux boutiques ne sont pas annulés — annulez-les dans Google Play ou l'App Store pour éviter tout futur prélèvement.",
+  "deleteAccountConfirm": "Supprimer le compte",
+  "deleteAccountFailed": "La suppression du compte a échoué. Veuillez réessayer."
 }

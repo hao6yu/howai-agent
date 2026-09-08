@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "HowAI द्वारा अनुमानित जानकारी का उपयोग होने से पहले उसकी समीक्षा करें।",
   "knowledgeHubSuggestionAdd": "जोड़ें",
   "knowledgeHubSuggestionDismiss": "खारिज करें",
-  "knowledgeHubSuggestionReviewFailed": "उस सुझाई गई मेमोरी को अपडेट नहीं किया जा सका।"
+  "knowledgeHubSuggestionReviewFailed": "उस सुझाई गई मेमोरी को अपडेट नहीं किया जा सका।",
+  "deleteAccount": "खाता हटाएँ",
+  "deleteAccountTitle": "अपना खाता हटाएँ?",
+  "deleteAccountWarning": "आपके खाते से जुड़ा सारा सर्वर डेटा स्थायी रूप से हटा दिया जाएगा: वार्तालाप, संदेश, अटैचमेंट, यादें, रिमाइंडर और ऑटोमेशन। स्टोर सब्सक्रिप्शन रद्द नहीं होते — आगे शुल्क रोकने के लिए Google Play या App Store में रद्द करें।",
+  "deleteAccountConfirm": "खाता हटाएँ",
+  "deleteAccountFailed": "खाता हटाना विफल रहा। कृपया फिर कोशिश करें।"
 }

@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Xem lại thông tin HowAI suy ra trước khi sử dụng.",
   "knowledgeHubSuggestionAdd": "Thêm",
   "knowledgeHubSuggestionDismiss": "Bỏ qua",
-  "knowledgeHubSuggestionReviewFailed": "Không thể cập nhật ký ức được đề xuất."
+  "knowledgeHubSuggestionReviewFailed": "Không thể cập nhật ký ức được đề xuất.",
+  "deleteAccount": "Xóa tài khoản",
+  "deleteAccountTitle": "Xóa tài khoản của bạn?",
+  "deleteAccountWarning": "Mọi dữ liệu máy chủ gắn với tài khoản của bạn sẽ bị xóa vĩnh viễn: cuộc trò chuyện, tin nhắn, tệp đính kèm, ký ức, lời nhắc và tự động hóa. Đăng ký trên cửa hàng không bị hủy — hãy hủy trong Google Play hoặc App Store để tránh bị tính phí sau này.",
+  "deleteAccountConfirm": "Xóa tài khoản",
+  "deleteAccountFailed": "Không xóa được tài khoản. Vui lòng thử lại."
 }

@@ -1119,5 +1119,10 @@
   "knowledgeHubSuggestedDescription": "Prüfe von HowAI abgeleitete Details, bevor sie verwendet werden.",
   "knowledgeHubSuggestionAdd": "Hinzufügen",
   "knowledgeHubSuggestionDismiss": "Verwerfen",
-  "knowledgeHubSuggestionReviewFailed": "Die vorgeschlagene Erinnerung konnte nicht aktualisiert werden."
+  "knowledgeHubSuggestionReviewFailed": "Die vorgeschlagene Erinnerung konnte nicht aktualisiert werden.",
+  "deleteAccount": "Konto löschen",
+  "deleteAccountTitle": "Konto löschen?",
+  "deleteAccountWarning": "Alle mit Ihrem Konto verknüpften Serverdaten werden dauerhaft gelöscht: Unterhaltungen, Nachrichten, Anhänge, Erinnerungen, Notizen und Automationen. Store-Abonnements werden nicht gekündigt – kündigen Sie in Google Play oder im App Store, um weitere Abbuchungen zu verhindern.",
+  "deleteAccountConfirm": "Konto löschen",
+  "deleteAccountFailed": "Löschen des Kontos fehlgeschlagen. Bitte erneut versuchen."
 }

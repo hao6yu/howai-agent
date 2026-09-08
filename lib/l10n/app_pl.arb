@@ -1120,5 +1120,10 @@
   "knowledgeHubSuggestedDescription": "Przejrzyj informacje wywnioskowane przez HowAI, zanim zostaną użyte.",
   "knowledgeHubSuggestionAdd": "Dodaj",
   "knowledgeHubSuggestionDismiss": "Odrzuć",
-  "knowledgeHubSuggestionReviewFailed": "Nie udało się zaktualizować sugerowanego wspomnienia."
+  "knowledgeHubSuggestionReviewFailed": "Nie udało się zaktualizować sugerowanego wspomnienia.",
+  "deleteAccount": "Usuń konto",
+  "deleteAccountTitle": "Usunąć konto?",
+  "deleteAccountWarning": "Wszystkie dane powiązane z kontem zostaną trwale usunięte: rozmowy, wiadomości, załączniki, wspomnienia, przypomnienia i automatyzacje. Subskrypcje w sklepach nie są anulowane — anuluj je w Google Play lub App Store, aby uniknąć przyszłych opłat.",
+  "deleteAccountConfirm": "Usuń konto",
+  "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie."
 }

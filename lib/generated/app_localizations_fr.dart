@@ -3064,4 +3064,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Les niveaux supérieurs prennent plus de temps et utilisent plus de jetons de raisonnement.';
+
+  @override
+  String get deleteAccount => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountWarning => 'Toutes les données associées à votre compte sont définitivement supprimées : conversations, messages, pièces jointes, souvenirs, rappels et automatisations. Les abonnements aux boutiques ne sont pas annulés — annulez-les dans Google Play ou l\'App Store pour éviter tout futur prélèvement.';
+
+  @override
+  String get deleteAccountConfirm => 'Supprimer le compte';
+
+  @override
+  String get deleteAccountFailed => 'La suppression du compte a échoué. Veuillez réessayer.';
 }

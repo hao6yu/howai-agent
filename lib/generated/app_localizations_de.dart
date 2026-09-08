@@ -3064,4 +3064,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Höhere Stufen dauern länger und verwenden mehr Reasoning-Tokens.';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountTitle => 'Konto löschen?';
+
+  @override
+  String get deleteAccountWarning => 'Alle mit Ihrem Konto verknüpften Serverdaten werden dauerhaft gelöscht: Unterhaltungen, Nachrichten, Anhänge, Erinnerungen, Notizen und Automationen. Store-Abonnements werden nicht gekündigt – kündigen Sie in Google Play oder im App Store, um weitere Abbuchungen zu verhindern.';
+
+  @override
+  String get deleteAccountConfirm => 'Konto löschen';
+
+  @override
+  String get deleteAccountFailed => 'Löschen des Kontos fehlgeschlagen. Bitte erneut versuchen.';
 }

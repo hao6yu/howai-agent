@@ -3064,4 +3064,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get thinkingLevelNote => 'Daha yüksek düzeyler daha uzun sürer ve daha fazla akıl yürütme belirteci kullanır.';
+
+  @override
+  String get deleteAccount => 'Hesabı sil';
+
+  @override
+  String get deleteAccountTitle => 'Hesabınız silinsin mi?';
+
+  @override
+  String get deleteAccountWarning => 'Hesabınıza bağlı tüm sunucu verileri kalıcı olarak silinir: sohbetler, mesajlar, ekler, anılar, hatırlatıcılar ve otomasyonlar. Mağaza abonelikleri iptal edilmez — gelecekteki ücretlendirmeleri önlemek için Google Play veya App Store üzerinden iptal edin.';
+
+  @override
+  String get deleteAccountConfirm => 'Hesabı sil';
+
+  @override
+  String get deleteAccountFailed => 'Hesap silinemedi. Lütfen tekrar deneyin.';
 }

@@ -13,6 +13,7 @@ import '../providers/settings_provider.dart';
 import '../services/file_service.dart';
 import '../services/review_service.dart';
 import 'image_gallery_dialog.dart';
+import 'chat_code_block.dart';
 import 'content_report_dialog.dart';
 import '../services/content_report_service.dart';
 import '../services/message_media_service.dart';
@@ -516,6 +517,13 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                             : SelectionArea(
                                 child: MarkdownBody(
                                   data: widget.message.message,
+                                  // Plan C3 (3.6): copy button, language
+                                  // label, and horizontal scroll for fenced
+                                  // code blocks; defaults for everything
+                                  // else.
+                                  builders: <String, MarkdownElementBuilder>{
+                                    'pre': ChatCodeBlockBuilder(),
+                                  },
                                   imageBuilder: (uri, title, alt) {
                                     // Custom image builder that handles missing local files safely and makes images clickable
                                     if (uri.scheme.isEmpty ||
@@ -747,19 +755,11 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                                       fontFamily: 'monospace',
                                       fontSize: 12 * fontScale,
                                     ),
-                                    codeblockDecoration: BoxDecoration(
-                                      color: Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? Colors.grey.shade700
-                                          : Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? Colors.grey.shade600
-                                            : Colors.grey.shade300,
-                                      ),
-                                    ),
+                                    // ChatCodeBlockBuilder renders its own
+                                    // container; empty decoration keeps the
+                                    // fork's pre-close DecoratedBox from
+                                    // double-bordering code blocks.
+                                    codeblockDecoration: const BoxDecoration(),
                                     blockquote: TextStyle(
                                       color: Theme.of(context).brightness ==
                                               Brightness.dark

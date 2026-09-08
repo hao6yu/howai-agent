@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:haogpt/core/theme/howai_theme.dart';
@@ -20,9 +21,11 @@ void main() {
     bool includeMemoryActions = false,
     List<String>? imagePaths,
     bool selectionMode = false,
+    String? text,
   }) async {
     final message = ChatMessage(
-      message: isUserMessage ? 'Hello HowAI' : 'Hello! How can I help?',
+      message: text ??
+          (isUserMessage ? 'Hello HowAI' : 'Hello! How can I help?'),
       isUserMessage: isUserMessage,
       timestamp: DateTime(2026, 7, 15).toIso8601String(),
       imagePaths: imagePaths,
@@ -143,5 +146,67 @@ void main() {
       const ValueKey<String>('message-selection-target'),
     );
     expect(tester.getSize(target), const Size.square(44));
+  });
+
+  testWidgets('fenced code block gets label, copy button, and raw code',
+      (tester) async {
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      text: 'Try this:\n\n```python\nprint("hi")\n```\n',
+    );
+
+    expect(find.byKey(const ValueKey('chat-code-copy')), findsOneWidget);
+    expect(find.text('PYTHON'), findsOneWidget);
+    // The code body renders verbatim, and the fence itself is gone.
+    expect(find.textContaining('print("hi")'), findsOneWidget);
+    expect(find.textContaining('```'), findsNothing);
+  });
+
+  testWidgets('code block copy writes exactly the code to the clipboard',
+      (tester) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      text: '```dart\nfinal x = 1;\n```\n',
+    );
+    await tester.tap(find.byKey(const ValueKey('chat-code-copy')));
+    await tester.pumpAndSettle();
+
+    final copyCalls = calls.where((c) => c.method == 'Clipboard.setData');
+    expect(copyCalls, hasLength(1));
+    expect(
+      (copyCalls.first.arguments as Map)['text'],
+      'final x = 1;',
+    );
+  });
+
+  testWidgets('unfenced block falls back to a TEXT label', (tester) async {
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      text: '```\nplain code\n```\n',
+    );
+    expect(find.text('TEXT'), findsOneWidget);
+  });
+
+  testWidgets('inline code spans keep inline styling', (tester) async {
+    await pumpMessage(
+      tester,
+      isUserMessage: false,
+      text: 'Run `npm test` first',
+    );
+    // Inline code must not become a code-block card.
+    expect(find.text('INLINE'), findsNothing);
+    expect(find.byKey(const ValueKey('chat-code-copy')), findsNothing);
   });
 }

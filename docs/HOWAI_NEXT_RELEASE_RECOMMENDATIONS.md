@@ -758,7 +758,80 @@ then chunk-source chips); V1 (bounded chat history into voice instructions,
 transcript into the same conversation); then Section 6.3. V5 must already be
 done — V1 adds load on the quota system it reconciles.
 
+### 7.1 Landing status — execution of Phases 0–4 (baseline `31901e1`, 2026-09)
+
+Phases 0–3 landed fully green across 20 commits (0.3 spans two); Phase 4
+landed partially across 8. A known cosmetic deviation: the Phase-4 C4/D
+commits were tagged `[P3]` at commit time because they continued the
+Phase-3 session; the bracketed item numbers (`4.C4a`, `4.D1`, …) remain
+authoritative for phase identity.
+Every commit carries a `[Pn][n.n]` tag and a scope body. QA gates at each
+commit: `flutter analyze` (warnings baseline only, 0 errors, now 465),
+`flutter test` (321 green at the final commit; every commit message
+records its own counts, and the counts differ slightly between commits
+because some recorded full-suite totals and some recorded touched-file
+totals), `node
+scripts/check-localizations.mjs` (now 1050 x 17 locales), and the Deno Edge
+suite (177 tests) at every server touch.
+
+**Shipped.** 0.1–0.5 (single-row delete, tombstone sync policy, pagination,
+store-badge code path, 2.0.7+54 version bump and CHANGELOG); 1.1–1.5
+(brand sweep, export/restore rows, account-delete Edge Function + Settings
+UI, release-metadata test, cleanup); 2.1–2.5 (per-kind update tools,
+approval labels, automation tools, snooze picker, voice delete enums);
+3.2 (user-stop keeps partial answer, stop button); 3.6 (code-block cards
+with copy button); l10n `editMessage` key; 3.3–3.5 in one combined commit
+(regenerate/edit-and-resend/inline error banner; entangled helpers — stated
+in the commit body); 4.C4a (per-message PDF share revived, dead
+`onShare: null` removed); 4.C4b (drawer conversation text/Markdown share);
+4.D1–D4 (dead-code clusters: street-view duplicate, research stub, six
+widgets + `BrandedAppTitle` extraction, client FeatureFlags shell, dead
+`_buildVoiceInputButton`); 4.L1 (Actions-workspace l10n, 34 keys) and 4.L2
+(drawer l10n, 17 keys, `pt` added to the language picker).
+
+**Deviations.** 1.3 restore button stays on the subscription screen; 2.5
+snooze lives in the workspace menu, not the approval card; 3.3–3.5 share a
+commit. 3.0/3.1 (message-list/streaming extraction behind characterization
+tests) were **deferred**: the extraction is a pure-move refactor of a
+7,400-line `State` with no chat-screen harness, not verifiable end-to-end
+in this environment; features were built directly in the screen instead,
+which repays nothing but also banks no risk. The Phase-4 rule "only with
+slack" was applied to the rest.
+
+**Deferred with decisions.** C2 (sources panel): needs proxy
+`web_search_calls` telemetry plumbed through the streaming contract plus
+live Pro-account verification; left untouched rather than half-wired.
+V5 (voice quotas): **decision — the server-side policy
+(`supabase/functions/_shared/realtime-voice-policy.ts`, enforced in
+`realtime-session`) is authoritative** because it is the only tamper-proof
+enforcement and it already gates the realtime feature; the client SQLite
+minute budgets (`voice_call_usage_service.dart`, consumed only by
+`elevenlabs_call_screen.dart`) are the losing system. **Deletion is
+deferred**: the ElevenLabs/OpenAI call screen has no server-side per-minute
+accounting today, so deleting its only gate would open a free-tier hole in
+a live product path. Migration: move that screen behind a session mint in
+the style of `realtime-session` (server counts minutes), then delete
+`voice_call_usage_service.dart` and its call-screen wiring in one commit.
+Personality-form l10n sweep: deferred — its trait labels
+(`Caring & Compassionate`, humor/length enums) double as stored/AI-facing
+values; a display-vs-stored split must land before a flat-key sweep makes
+the strings safe to translate.
+
+**UNVERIFIED register (carried honestly).** The RLS migration
+`20260907000000_message_delete_rls_policy.sql` and the `delete-account`
+Edge Function are committed but not deployed; live store intro-offer
+configuration was never queried (open question 4 stands); real-device
+behaviors (stop button, snooze sheet, code-block visuals, inline error
+banner, share sheets) are widget-test- and code-path-verified only; Android
+merged-manifest steps not executed; all new translations machine-quality
+(`lib/l10n/TRANSLATION_STATUS.md`); voice/realtime flows statically verified
+(Deno suite green ≠ deployed); C1 screen-internal chains (retry/edit/
+regenerate against the live stream) have no automated coverage — the
+deferred 3.0/3.1 extraction debt again.
+
 ## 8. Open questions to settle before scoping
+
+
 
 1. Message-delete sync policy for commit `0.2`: tombstone-and-enqueue, or
    explicit local-only? The bug fix needs an answer within days; the rest of

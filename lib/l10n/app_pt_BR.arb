@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "Excluir sua conta?",
   "deleteAccountWarning": "Todos os dados do servidor associados à sua conta são excluídos permanentemente: conversas, mensagens, anexos, memórias, lembretes e automações. As assinaturas das lojas não são canceladas — cancele no Google Play ou na App Store para evitar cobranças futuras.",
   "deleteAccountConfirm": "Excluir conta",
-  "deleteAccountFailed": "Falha ao excluir a conta. Tente novamente."
+  "deleteAccountFailed": "Falha ao excluir a conta. Tente novamente.",
+  "exportMyData": "Exportar meus dados",
+  "exportMyDataSuccess": "Dados exportados.",
+  "exportMyDataFailed": "Não foi possível exportar seus dados. Tente novamente.",
+  "restorePurchasesSuccess": "Sua assinatura foi restaurada."
 }

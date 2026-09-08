@@ -3079,4 +3079,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'खाता हटाना विफल रहा। कृपया फिर कोशिश करें।';
+
+  @override
+  String get exportMyData => 'मेरा डेटा निर्यात करें';
+
+  @override
+  String get exportMyDataSuccess => 'डेटा निर्यात हुआ।';
+
+  @override
+  String get exportMyDataFailed => 'आपका डेटा निर्यात नहीं हो सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get restorePurchasesSuccess => 'आपकी सदस्यता बहाल हो गई।';
 }

@@ -3079,6 +3079,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Não foi possível eliminar a conta. Tente novamente.';
+
+  @override
+  String get exportMyData => 'Exportar os meus dados';
+
+  @override
+  String get exportMyDataSuccess => 'Dados exportados.';
+
+  @override
+  String get exportMyDataFailed => 'Não foi possível exportar os seus dados. Tente novamente.';
+
+  @override
+  String get restorePurchasesSuccess => 'A sua subscrição foi reposta.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -6156,4 +6168,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get deleteAccountFailed => 'Falha ao excluir a conta. Tente novamente.';
+
+  @override
+  String get exportMyData => 'Exportar meus dados';
+
+  @override
+  String get exportMyDataSuccess => 'Dados exportados.';
+
+  @override
+  String get exportMyDataFailed => 'Não foi possível exportar seus dados. Tente novamente.';
+
+  @override
+  String get restorePurchasesSuccess => 'Sua assinatura foi restaurada.';
 }

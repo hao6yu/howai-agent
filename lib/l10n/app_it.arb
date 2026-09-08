@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "Eliminare l'account?",
   "deleteAccountWarning": "Tutti i dati del server collegati all'account vengono eliminati definitivamente: conversazioni, messaggi, allegati, ricordi, promemoria e automazioni. Gli abbonamenti agli store non vengono annullati: annullali su Google Play o App Store per evitare addebiti futuri.",
   "deleteAccountConfirm": "Elimina account",
-  "deleteAccountFailed": "Impossibile eliminare l'account. Riprova."
+  "deleteAccountFailed": "Impossibile eliminare l'account. Riprova.",
+  "exportMyData": "Esporta i miei dati",
+  "exportMyDataSuccess": "Dati esportati.",
+  "exportMyDataFailed": "Impossibile esportare i tuoi dati. Riprova.",
+  "restorePurchasesSuccess": "Il tuo abbonamento è stato ripristinato."
 }

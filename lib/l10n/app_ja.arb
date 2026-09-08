@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "アカウントを削除しますか？",
   "deleteAccountWarning": "アカウントに関連付けられたすべてのサーバーデータ（会話、メッセージ、添付ファイル、メモリ、リマインダー、オートメーション）が完全に削除されます。ストアの定期購入はキャンセルされません。今後の課金を防ぐには Google Play または App Store でキャンセルしてください。",
   "deleteAccountConfirm": "アカウントを削除",
-  "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。"
+  "deleteAccountFailed": "アカウントを削除できませんでした。もう一度お試しください。",
+  "exportMyData": "データをエクスポート",
+  "exportMyDataSuccess": "データをエクスポートしました。",
+  "exportMyDataFailed": "データをエクスポートできませんでした。もう一度お試しください。",
+  "restorePurchasesSuccess": "定期購入が復元されました。"
 }

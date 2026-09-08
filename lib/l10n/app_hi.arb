@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "अपना खाता हटाएँ?",
   "deleteAccountWarning": "आपके खाते से जुड़ा सारा सर्वर डेटा स्थायी रूप से हटा दिया जाएगा: वार्तालाप, संदेश, अटैचमेंट, यादें, रिमाइंडर और ऑटोमेशन। स्टोर सब्सक्रिप्शन रद्द नहीं होते — आगे शुल्क रोकने के लिए Google Play या App Store में रद्द करें।",
   "deleteAccountConfirm": "खाता हटाएँ",
-  "deleteAccountFailed": "खाता हटाना विफल रहा। कृपया फिर कोशिश करें।"
+  "deleteAccountFailed": "खाता हटाना विफल रहा। कृपया फिर कोशिश करें।",
+  "exportMyData": "मेरा डेटा निर्यात करें",
+  "exportMyDataSuccess": "डेटा निर्यात हुआ।",
+  "exportMyDataFailed": "आपका डेटा निर्यात नहीं हो सका। कृपया फिर कोशिश करें।",
+  "restorePurchasesSuccess": "आपकी सदस्यता बहाल हो गई।"
 }

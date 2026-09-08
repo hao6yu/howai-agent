@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "Supprimer votre compte ?",
   "deleteAccountWarning": "Toutes les données associées à votre compte sont définitivement supprimées : conversations, messages, pièces jointes, souvenirs, rappels et automatisations. Les abonnements aux boutiques ne sont pas annulés — annulez-les dans Google Play ou l'App Store pour éviter tout futur prélèvement.",
   "deleteAccountConfirm": "Supprimer le compte",
-  "deleteAccountFailed": "La suppression du compte a échoué. Veuillez réessayer."
+  "deleteAccountFailed": "La suppression du compte a échoué. Veuillez réessayer.",
+  "exportMyData": "Exporter mes données",
+  "exportMyDataSuccess": "Données exportées.",
+  "exportMyDataFailed": "Impossible d’exporter vos données. Veuillez réessayer.",
+  "restorePurchasesSuccess": "Votre abonnement a été restauré."
 }

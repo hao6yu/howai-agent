@@ -3079,4 +3079,16 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Hesap silinemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get exportMyData => 'Verilerimi dışa aktar';
+
+  @override
+  String get exportMyDataSuccess => 'Veriler dışa aktarıldı.';
+
+  @override
+  String get exportMyDataFailed => 'Verileriniz dışa aktarılamadı. Lütfen tekrar deneyin.';
+
+  @override
+  String get restorePurchasesSuccess => 'Aboneliğiniz geri yüklendi.';
 }

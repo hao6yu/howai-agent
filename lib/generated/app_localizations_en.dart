@@ -3079,4 +3079,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Account deletion failed. Please try again.';
+
+  @override
+  String get exportMyData => 'Export my data';
+
+  @override
+  String get exportMyDataSuccess => 'Data exported.';
+
+  @override
+  String get exportMyDataFailed => 'Could not export your data. Please try again.';
+
+  @override
+  String get restorePurchasesSuccess => 'Your subscription was restored.';
 }

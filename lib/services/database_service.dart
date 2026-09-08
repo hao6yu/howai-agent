@@ -2055,6 +2055,37 @@ class DatabaseService {
     );
   }
 
+  /// Build a portable JSON snapshot of all local user data for the "Export
+  /// my data" Settings action (plan 4.3, commit 1.3). Covers profiles,
+  /// conversations, and chat messages on this device; server-side rows and
+  /// attachment binaries are out of scope for this client export (server
+  /// deletion is handled by delete-account). Timestamped filename is
+  /// returned alongside the encoded payload so the caller can write/share it
+  /// without touching the database again.
+  Future<({String filename, String json})> exportUserDataJson() async {
+    final db = await database;
+    final profiles = await db.query('profiles', orderBy: 'id ASC');
+    final conversations = await db.query(
+      'conversations',
+      orderBy: 'created_at ASC',
+    );
+    final messages = await db.query(
+      'chat_messages',
+      orderBy: 'timestamp ASC',
+    );
+    final payload = <String, dynamic>{
+      'exported_at': DateTime.now().toUtc().toIso8601String(),
+      'app': 'HowAI',
+      'local_database_version': 23,
+      'profiles': profiles,
+      'conversations': conversations,
+      'messages': messages,
+    };
+    final encoded = const JsonEncoder.withIndent('  ').convert(payload);
+    final stamp = DateTime.now().toUtc().toIso8601String().split(':').join('-');
+    return (filename: 'howai-export-$stamp.json', json: encoded);
+  }
+
   // Get a single conversation by ID
   Future<Map<String, dynamic>?> getConversation(int id) async {
     final db = await database;

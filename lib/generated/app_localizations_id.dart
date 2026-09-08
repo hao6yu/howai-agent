@@ -3079,4 +3079,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Gagal menghapus akun. Silakan coba lagi.';
+
+  @override
+  String get exportMyData => 'Ekspor data saya';
+
+  @override
+  String get exportMyDataSuccess => 'Data diekspor.';
+
+  @override
+  String get exportMyDataFailed => 'Tidak dapat mengekspor data Anda. Silakan coba lagi.';
+
+  @override
+  String get restorePurchasesSuccess => 'Langganan Anda dipulihkan.';
 }

@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "確定要刪除您的帳戶？",
   "deleteAccountWarning": "與您的帳戶關聯的所有伺服器資料將被永久刪除：對話、訊息、附件、記憶、提醒與自動化。商店訂閱不會取消——請在 Google Play 或 App Store 中取消訂閱，以避免後續扣款。",
   "deleteAccountConfirm": "刪除帳戶",
-  "deleteAccountFailed": "刪除帳戶失敗，請再試一次。"
+  "deleteAccountFailed": "刪除帳戶失敗，請再試一次。",
+  "exportMyData": "匯出我的資料",
+  "exportMyDataSuccess": "資料已匯出。",
+  "exportMyDataFailed": "無法匯出您的資料，請再試一次。",
+  "restorePurchasesSuccess": "您的訂閱已還原。"
 }

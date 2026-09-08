@@ -1125,5 +1125,9 @@
   "deleteAccountTitle": "هل تريد حذف حسابك؟",
   "deleteAccountWarning": "سيتم حذف جميع بيانات الخادم المرتبطة بحسابك نهائيًا: المحادثات، الرسائل، المرفقات، الذكريات، التذكيرات، وأتمتة المهام. لا تُلغى اشتراكات المتاجر تلقائيًا — ألغِ الاشتراك في Google Play أو App Store لتجنب أي رسوم لاحقة.",
   "deleteAccountConfirm": "حذف الحساب",
-  "deleteAccountFailed": "تعذّر حذف الحساب. يرجى إعادة المحاولة."
+  "deleteAccountFailed": "تعذّر حذف الحساب. يرجى إعادة المحاولة.",
+  "exportMyData": "تصدير بياناتي",
+  "exportMyDataSuccess": "تم تصدير البيانات.",
+  "exportMyDataFailed": "تعذّر تصدير بياناتك. يرجى إعادة المحاولة.",
+  "restorePurchasesSuccess": "تمت استعادة اشتراكك."
 }

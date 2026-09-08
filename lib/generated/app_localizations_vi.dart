@@ -3079,4 +3079,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Không xóa được tài khoản. Vui lòng thử lại.';
+
+  @override
+  String get exportMyData => 'Xuất dữ liệu của tôi';
+
+  @override
+  String get exportMyDataSuccess => 'Đã xuất dữ liệu.';
+
+  @override
+  String get exportMyDataFailed => 'Không xuất được dữ liệu. Vui lòng thử lại.';
+
+  @override
+  String get restorePurchasesSuccess => 'Gói đăng ký của bạn đã được khôi phục.';
 }

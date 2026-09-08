@@ -3079,4 +3079,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => '계정을 삭제하지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get exportMyData => '내 데이터 내보내기';
+
+  @override
+  String get exportMyDataSuccess => '데이터를 내보냈습니다.';
+
+  @override
+  String get exportMyDataFailed => '데이터를 내보내지 못했습니다. 다시 시도해 주세요.';
+
+  @override
+  String get restorePurchasesSuccess => '구독이 복원되었습니다.';
 }

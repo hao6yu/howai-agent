@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import '../services/subscription_service.dart';
+import 'package:share_plus/share_plus.dart';
 import '../providers/profile_provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/conversation_provider.dart';
@@ -11,6 +12,7 @@ import '../services/database_service.dart';
 import '../services/review_service.dart';
 import '../models/profile.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' show join;
 import 'dart:io';
 import 'instructions_screen.dart';
 import 'font_size_screen.dart';
@@ -114,6 +116,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             );
           },
+        ),
+        // Account data actions (plan 4.3, commit 1.3): restore purchases is
+        // surfaced here in addition to the subscription screen (kept there
+        // for Google Play restore-availability requirements), and export
+        // covers local data for account-portability requests.
+        _buildDivider(),
+        _buildNavItem(
+          icon: Icons.refresh,
+          title: AppLocalizations.of(context)!.restorePurchases,
+          onTap: () => _handleRestorePurchases(),
+        ),
+        _buildDivider(),
+        _buildNavItem(
+          icon: Icons.ios_share,
+          title: AppLocalizations.of(context)!.exportMyData,
+          onTap: () => _handleExportMyData(),
         ),
       ],
     );
@@ -841,6 +859,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _handleRestorePurchases() async {
+    final l10n = AppLocalizations.of(context)!;
+    final subscriptionService = context.read<SubscriptionService>();
+    final restored = await subscriptionService.restorePurchases();
+    if (!mounted) return;
+    _showSnackBar(
+      restored
+          ? l10n.restorePurchasesSuccess
+          : subscriptionService.errorMessage ?? l10n.restorePurchases,
+      restored ? Colors.green : Colors.red,
+    );
+  }
+
+  Future<void> _handleExportMyData() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final export = await DatabaseService().exportUserDataJson();
+      final dir = await getTemporaryDirectory();
+      final file = File(join(dir.path, export.filename));
+      await file.writeAsString(export.json);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path)],
+          subject: export.filename,
+        ),
+      );
+      if (!mounted) return;
+      _showSnackBar(l10n.exportMyDataSuccess, Colors.green);
+    } catch (error) {
+      debugPrint('[SettingsScreen] Export failed: $error');
+      if (!mounted) return;
+      _showSnackBar(l10n.exportMyDataFailed, Colors.red);
+    }
   }
 
   void _showDeleteAccountDialog() {

@@ -1125,5 +1125,9 @@
   "deleteAccountTitle": "Usunąć konto?",
   "deleteAccountWarning": "Wszystkie dane powiązane z kontem zostaną trwale usunięte: rozmowy, wiadomości, załączniki, wspomnienia, przypomnienia i automatyzacje. Subskrypcje w sklepach nie są anulowane — anuluj je w Google Play lub App Store, aby uniknąć przyszłych opłat.",
   "deleteAccountConfirm": "Usuń konto",
-  "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie."
+  "deleteAccountFailed": "Nie udało się usunąć konta. Spróbuj ponownie.",
+  "exportMyData": "Wyeksportuj moje dane",
+  "exportMyDataSuccess": "Dane wyeksportowane.",
+  "exportMyDataFailed": "Nie udało się wyeksportować danych. Spróbuj ponownie.",
+  "restorePurchasesSuccess": "Twoja subskrypcja została przywrócona."
 }

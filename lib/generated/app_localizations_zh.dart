@@ -3079,6 +3079,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => '账户删除失败，请重试。';
+
+  @override
+  String get exportMyData => '导出我的数据';
+
+  @override
+  String get exportMyDataSuccess => '数据已导出。';
+
+  @override
+  String get exportMyDataFailed => '无法导出您的数据，请重试。';
+
+  @override
+  String get restorePurchasesSuccess => '您的订阅已恢复。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -6156,4 +6168,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get deleteAccountFailed => '刪除帳戶失敗，請再試一次。';
+
+  @override
+  String get exportMyData => '匯出我的資料';
+
+  @override
+  String get exportMyDataSuccess => '資料已匯出。';
+
+  @override
+  String get exportMyDataFailed => '無法匯出您的資料，請再試一次。';
+
+  @override
+  String get restorePurchasesSuccess => '您的訂閱已還原。';
 }

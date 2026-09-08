@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "Hesabınız silinsin mi?",
   "deleteAccountWarning": "Hesabınıza bağlı tüm sunucu verileri kalıcı olarak silinir: sohbetler, mesajlar, ekler, anılar, hatırlatıcılar ve otomasyonlar. Mağaza abonelikleri iptal edilmez — gelecekteki ücretlendirmeleri önlemek için Google Play veya App Store üzerinden iptal edin.",
   "deleteAccountConfirm": "Hesabı sil",
-  "deleteAccountFailed": "Hesap silinemedi. Lütfen tekrar deneyin."
+  "deleteAccountFailed": "Hesap silinemedi. Lütfen tekrar deneyin.",
+  "exportMyData": "Verilerimi dışa aktar",
+  "exportMyDataSuccess": "Veriler dışa aktarıldı.",
+  "exportMyDataFailed": "Verileriniz dışa aktarılamadı. Lütfen tekrar deneyin.",
+  "restorePurchasesSuccess": "Aboneliğiniz geri yüklendi."
 }

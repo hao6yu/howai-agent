@@ -3079,4 +3079,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'アカウントを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get exportMyData => 'データをエクスポート';
+
+  @override
+  String get exportMyDataSuccess => 'データをエクスポートしました。';
+
+  @override
+  String get exportMyDataFailed => 'データをエクスポートできませんでした。もう一度お試しください。';
+
+  @override
+  String get restorePurchasesSuccess => '定期購入が復元されました。';
 }

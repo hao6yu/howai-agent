@@ -1124,5 +1124,9 @@
   "deleteAccountTitle": "Konto löschen?",
   "deleteAccountWarning": "Alle mit Ihrem Konto verknüpften Serverdaten werden dauerhaft gelöscht: Unterhaltungen, Nachrichten, Anhänge, Erinnerungen, Notizen und Automationen. Store-Abonnements werden nicht gekündigt – kündigen Sie in Google Play oder im App Store, um weitere Abbuchungen zu verhindern.",
   "deleteAccountConfirm": "Konto löschen",
-  "deleteAccountFailed": "Löschen des Kontos fehlgeschlagen. Bitte erneut versuchen."
+  "deleteAccountFailed": "Löschen des Kontos fehlgeschlagen. Bitte erneut versuchen.",
+  "exportMyData": "Meine Daten exportieren",
+  "exportMyDataSuccess": "Daten exportiert.",
+  "exportMyDataFailed": "Deine Daten konnten nicht exportiert werden. Bitte erneut versuchen.",
+  "restorePurchasesSuccess": "Dein Abonnement wurde wiederhergestellt."
 }

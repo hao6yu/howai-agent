@@ -1184,5 +1184,9 @@
   "deleteAccountTitle": "Delete your account?",
   "deleteAccountWarning": "All server data tied to your account is permanently deleted: conversations, messages, attachments, memories, reminders, and automations. Store subscriptions are not cancelled - cancel in Google Play or the App Store to stop future charges.",
   "deleteAccountConfirm": "Delete account",
-  "deleteAccountFailed": "Account deletion failed. Please try again."
+  "deleteAccountFailed": "Account deletion failed. Please try again.",
+  "exportMyData": "Export my data",
+  "exportMyDataSuccess": "Data exported.",
+  "exportMyDataFailed": "Could not export your data. Please try again.",
+  "restorePurchasesSuccess": "Your subscription was restored."
 }

@@ -1106,5 +1106,9 @@
   "deleteAccountTitle": "删除您的账户？",
   "deleteAccountWarning": "与您账户关联的所有服务器数据将被永久删除：对话、消息、附件、记忆、提醒和自动化。商店订阅不会自动取消——请在 Google Play 或 App Store 中取消，以避免后续扣费。",
   "deleteAccountConfirm": "删除账户",
-  "deleteAccountFailed": "账户删除失败，请重试。"
+  "deleteAccountFailed": "账户删除失败，请重试。",
+  "exportMyData": "导出我的数据",
+  "exportMyDataSuccess": "数据已导出。",
+  "exportMyDataFailed": "无法导出您的数据，请重试。",
+  "restorePurchasesSuccess": "您的订阅已恢复。"
 }

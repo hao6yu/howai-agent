@@ -6088,6 +6088,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account deletion failed. Please try again.'**
   String get deleteAccountFailed;
+
+  /// No description provided for @exportMyData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export my data'**
+  String get exportMyData;
+
+  /// No description provided for @exportMyDataSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Data exported.'**
+  String get exportMyDataSuccess;
+
+  /// No description provided for @exportMyDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export your data. Please try again.'**
+  String get exportMyDataFailed;
+
+  /// No description provided for @restorePurchasesSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription was restored.'**
+  String get restorePurchasesSuccess;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3079,4 +3079,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountFailed => 'Не удалось удалить аккаунт. Повторите попытку.';
+
+  @override
+  String get exportMyData => 'Экспорт моих данных';
+
+  @override
+  String get exportMyDataSuccess => 'Данные экспортированы.';
+
+  @override
+  String get exportMyDataFailed => 'Не удалось экспортировать данные. Повторите попытку.';
+
+  @override
+  String get restorePurchasesSuccess => 'Ваша подписка восстановлена.';
 }

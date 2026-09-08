@@ -72,6 +72,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get translate => 'Übersetzen';
 
   @override
+  String get drawerClearSearch => 'Suche löschen';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Archiviert ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Unterhaltungsoptionen';
+
+  @override
+  String get drawerPin => 'Anheften';
+
+  @override
+  String get drawerUnpin => 'Lösen';
+
+  @override
+  String get drawerRename => 'Umbenennen';
+
+  @override
+  String get drawerArchive => 'Archivieren';
+
+  @override
+  String get drawerRestore => 'Wiederherstellen';
+
+  @override
+  String get drawerRenameTitle => 'Unterhaltung umbenennen';
+
+  @override
+  String get drawerDeleteTitle => 'Unterhaltung löschen?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '„$name“ und die Nachrichten werden endgültig gelöscht.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Heute';
+
+  @override
+  String get drawerGroup7 => 'Letzte 7 Tage';
+
+  @override
+  String get drawerGroup30 => 'Letzte 30 Tage';
+
+  @override
+  String get drawerGroupOlder => 'Älter';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Kostenlos';
+
+  @override
   String get automationsTitle => 'Automatisierungen';
 
   @override

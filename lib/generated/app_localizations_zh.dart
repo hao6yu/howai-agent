@@ -72,6 +72,61 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translate => '翻译';
 
   @override
+  String get drawerClearSearch => '清除搜索';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return '已归档（$count）';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => '对话操作';
+
+  @override
+  String get drawerPin => '置顶';
+
+  @override
+  String get drawerUnpin => '取消置顶';
+
+  @override
+  String get drawerRename => '重命名';
+
+  @override
+  String get drawerArchive => '归档';
+
+  @override
+  String get drawerRestore => '恢复';
+
+  @override
+  String get drawerRenameTitle => '重命名对话';
+
+  @override
+  String get drawerDeleteTitle => '删除对话？';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '将永久删除“$name”及其消息。';
+  }
+
+  @override
+  String get drawerGroupToday => '今天';
+
+  @override
+  String get drawerGroup7 => '最近 7 天';
+
+  @override
+  String get drawerGroup30 => '最近 30 天';
+
+  @override
+  String get drawerGroupOlder => '较早';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => '免费';
+
+  @override
   String get automationsTitle => '自动化';
 
   @override
@@ -3270,6 +3325,61 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get translate => '翻譯';
+
+  @override
+  String get drawerClearSearch => '清除搜尋';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return '已封存（$count）';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => '對話操作';
+
+  @override
+  String get drawerPin => '置頂';
+
+  @override
+  String get drawerUnpin => '取消置頂';
+
+  @override
+  String get drawerRename => '重新命名';
+
+  @override
+  String get drawerArchive => '封存';
+
+  @override
+  String get drawerRestore => '還原';
+
+  @override
+  String get drawerRenameTitle => '重新命名對話';
+
+  @override
+  String get drawerDeleteTitle => '刪除對話？';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '將永久刪除「$name」及其訊息。';
+  }
+
+  @override
+  String get drawerGroupToday => '今天';
+
+  @override
+  String get drawerGroup7 => '最近 7 天';
+
+  @override
+  String get drawerGroup30 => '最近 30 天';
+
+  @override
+  String get drawerGroupOlder => '較早';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => '免費';
 
   @override
   String get automationsTitle => '自動化';

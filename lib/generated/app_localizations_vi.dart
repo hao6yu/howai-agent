@@ -72,6 +72,61 @@ class AppLocalizationsVi extends AppLocalizations {
   String get translate => 'Dịch';
 
   @override
+  String get drawerClearSearch => 'Xóa tìm kiếm';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Đã lưu trữ ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Thao tác hội thoại';
+
+  @override
+  String get drawerPin => 'Ghim';
+
+  @override
+  String get drawerUnpin => 'Bỏ ghim';
+
+  @override
+  String get drawerRename => 'Đổi tên';
+
+  @override
+  String get drawerArchive => 'Lưu trữ';
+
+  @override
+  String get drawerRestore => 'Khôi phục';
+
+  @override
+  String get drawerRenameTitle => 'Đổi tên hội thoại';
+
+  @override
+  String get drawerDeleteTitle => 'Xóa hội thoại?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '“$name” và các tin nhắn sẽ bị xóa vĩnh viễn.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Hôm nay';
+
+  @override
+  String get drawerGroup7 => '7 ngày qua';
+
+  @override
+  String get drawerGroup30 => '30 ngày qua';
+
+  @override
+  String get drawerGroupOlder => 'Cũ hơn';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Miễn phí';
+
+  @override
   String get automationsTitle => 'Tự động hóa';
 
   @override

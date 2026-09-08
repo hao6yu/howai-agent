@@ -72,6 +72,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String get translate => 'Çevir';
 
   @override
+  String get drawerClearSearch => 'Aramayı temizle';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Arşivlenenler ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Konuşma işlemleri';
+
+  @override
+  String get drawerPin => 'Sabitle';
+
+  @override
+  String get drawerUnpin => 'Sabitlemeyi kaldır';
+
+  @override
+  String get drawerRename => 'Yeniden adlandır';
+
+  @override
+  String get drawerArchive => 'Arşivle';
+
+  @override
+  String get drawerRestore => 'Geri yükle';
+
+  @override
+  String get drawerRenameTitle => 'Konuşmayı yeniden adlandır';
+
+  @override
+  String get drawerDeleteTitle => 'Konuşma silinsin mi?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '$name ve mesajları kalıcı olarak silinecek.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Bugün';
+
+  @override
+  String get drawerGroup7 => 'Son 7 gün';
+
+  @override
+  String get drawerGroup30 => 'Son 30 gün';
+
+  @override
+  String get drawerGroupOlder => 'Daha eski';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Ücretsiz';
+
+  @override
   String get automationsTitle => 'Otomasyonlar';
 
   @override

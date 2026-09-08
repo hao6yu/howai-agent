@@ -72,6 +72,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String get translate => 'Traduzir';
 
   @override
+  String get drawerClearSearch => 'Limpar pesquisa';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Arquivadas ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Ações da conversa';
+
+  @override
+  String get drawerPin => 'Fixar';
+
+  @override
+  String get drawerUnpin => 'Desafixar';
+
+  @override
+  String get drawerRename => 'Renomear';
+
+  @override
+  String get drawerArchive => 'Arquivar';
+
+  @override
+  String get drawerRestore => 'Restaurar';
+
+  @override
+  String get drawerRenameTitle => 'Renomear conversa';
+
+  @override
+  String get drawerDeleteTitle => 'Excluir conversa?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '“$name” e suas mensagens serão excluídas permanentemente.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Hoje';
+
+  @override
+  String get drawerGroup7 => 'Últimos 7 dias';
+
+  @override
+  String get drawerGroup30 => 'Últimos 30 dias';
+
+  @override
+  String get drawerGroupOlder => 'Mais antigas';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Grátis';
+
+  @override
   String get automationsTitle => 'Automações';
 
   @override
@@ -3270,6 +3325,61 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get translate => 'Traduzir';
+
+  @override
+  String get drawerClearSearch => 'Limpar pesquisa';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Arquivadas ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Ações da conversa';
+
+  @override
+  String get drawerPin => 'Fixar';
+
+  @override
+  String get drawerUnpin => 'Desafixar';
+
+  @override
+  String get drawerRename => 'Renomear';
+
+  @override
+  String get drawerArchive => 'Arquivar';
+
+  @override
+  String get drawerRestore => 'Restaurar';
+
+  @override
+  String get drawerRenameTitle => 'Renomear conversa';
+
+  @override
+  String get drawerDeleteTitle => 'Excluir conversa?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '“$name” e suas mensagens serão excluídas permanentemente.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Hoje';
+
+  @override
+  String get drawerGroup7 => 'Últimos 7 dias';
+
+  @override
+  String get drawerGroup30 => 'Últimos 30 dias';
+
+  @override
+  String get drawerGroupOlder => 'Mais antigas';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Grátis';
 
   @override
   String get automationsTitle => 'Automações';

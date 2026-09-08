@@ -251,6 +251,108 @@ abstract class AppLocalizations {
   /// **'Translate'**
   String get translate;
 
+  /// No description provided for @drawerClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get drawerClearSearch;
+
+  /// No description provided for @drawerArchivedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived ({count})'**
+  String drawerArchivedSection(Object count);
+
+  /// No description provided for @drawerConversationActionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation actions'**
+  String get drawerConversationActionsTooltip;
+
+  /// No description provided for @drawerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get drawerPin;
+
+  /// No description provided for @drawerUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get drawerUnpin;
+
+  /// No description provided for @drawerRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get drawerRename;
+
+  /// No description provided for @drawerArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get drawerArchive;
+
+  /// No description provided for @drawerRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get drawerRestore;
+
+  /// No description provided for @drawerRenameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get drawerRenameTitle;
+
+  /// No description provided for @drawerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete conversation?'**
+  String get drawerDeleteTitle;
+
+  /// No description provided for @drawerDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its messages will be permanently deleted.'**
+  String drawerDeleteBody(Object name);
+
+  /// No description provided for @drawerGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get drawerGroupToday;
+
+  /// No description provided for @drawerGroup7.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous 7 days'**
+  String get drawerGroup7;
+
+  /// No description provided for @drawerGroup30.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous 30 days'**
+  String get drawerGroup30;
+
+  /// No description provided for @drawerGroupOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get drawerGroupOlder;
+
+  /// No description provided for @drawerTierPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get drawerTierPro;
+
+  /// No description provided for @drawerTierFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get drawerTierFree;
+
   /// No description provided for @automationsTitle.
   ///
   /// In en, this message translates to:

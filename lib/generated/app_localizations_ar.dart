@@ -72,6 +72,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String get translate => 'ترجمة';
 
   @override
+  String get drawerClearSearch => 'مسح البحث';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'المؤرشفة ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'إجراءات المحادثة';
+
+  @override
+  String get drawerPin => 'تثبيت';
+
+  @override
+  String get drawerUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get drawerRename => 'إعادة تسمية';
+
+  @override
+  String get drawerArchive => 'أرشفة';
+
+  @override
+  String get drawerRestore => 'استعادة';
+
+  @override
+  String get drawerRenameTitle => 'إعادة تسمية المحادثة';
+
+  @override
+  String get drawerDeleteTitle => 'حذف المحادثة؟';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return 'سيتم حذف «$name» ورسائله نهائيًا.';
+  }
+
+  @override
+  String get drawerGroupToday => 'اليوم';
+
+  @override
+  String get drawerGroup7 => 'آخر 7 أيام';
+
+  @override
+  String get drawerGroup30 => 'آخر 30 يومًا';
+
+  @override
+  String get drawerGroupOlder => 'أقدم';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'مجاني';
+
+  @override
   String get automationsTitle => 'أتمتة';
 
   @override

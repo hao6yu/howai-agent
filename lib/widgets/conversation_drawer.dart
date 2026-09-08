@@ -41,7 +41,25 @@ String? buildConversationMarkdown({
   return '# $title\n\n${rendered.join('\n\n')}\n';
 }
 
-typedef _ConversationGroup = ({String title, List<Conversation> conversations});
+enum _RecencyGroup { today, previous7, previous30, older }
+
+String _recencyGroupLabel(AppLocalizations l10n, _RecencyGroup group) {
+  switch (group) {
+    case _RecencyGroup.today:
+      return l10n.drawerGroupToday;
+    case _RecencyGroup.previous7:
+      return l10n.drawerGroup7;
+    case _RecencyGroup.previous30:
+      return l10n.drawerGroup30;
+    case _RecencyGroup.older:
+      return l10n.drawerGroupOlder;
+  }
+}
+
+typedef _ConversationGroup = ({
+  _RecencyGroup group,
+  List<Conversation> conversations,
+});
 
 class ConversationDrawer extends StatefulWidget {
   final int? profileId;
@@ -191,7 +209,9 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
                                         key: const ValueKey<String>(
                                           'conversation_search_clear',
                                         ),
-                                        tooltip: 'Clear search',
+                                        tooltip: AppLocalizations.of(
+                                          context,
+                                        )!.drawerClearSearch,
                                         onPressed: () {
                                           _searchController.clear();
                                           _onSearchChanged('');
@@ -320,11 +340,11 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
   ) {
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
-    final groups = <String, List<Conversation>>{
-      'Today': [],
-      'Previous 7 days': [],
-      'Previous 30 days': [],
-      'Older': [],
+    final groups = <_RecencyGroup, List<Conversation>>{
+      _RecencyGroup.today: [],
+      _RecencyGroup.previous7: [],
+      _RecencyGroup.previous30: [],
+      _RecencyGroup.older: [],
     };
 
     for (final conversation in conversations) {
@@ -336,19 +356,19 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
         ),
       );
       if (age.inDays <= 0) {
-        groups['Today']!.add(conversation);
+        groups[_RecencyGroup.today]!.add(conversation);
       } else if (age.inDays < 7) {
-        groups['Previous 7 days']!.add(conversation);
+        groups[_RecencyGroup.previous7]!.add(conversation);
       } else if (age.inDays < 30) {
-        groups['Previous 30 days']!.add(conversation);
+        groups[_RecencyGroup.previous30]!.add(conversation);
       } else {
-        groups['Older']!.add(conversation);
+        groups[_RecencyGroup.older]!.add(conversation);
       }
     }
 
     return groups.entries
         .where((entry) => entry.value.isNotEmpty)
-        .map((entry) => (title: entry.key, conversations: entry.value))
+        .map((entry) => (group: entry.key, conversations: entry.value))
         .toList(growable: false);
   }
 
@@ -360,6 +380,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
     required List<Conversation> archived,
   }) {
     final colors = context.howaiColors;
+    final l10n = AppLocalizations.of(context)!;
     final groups = _groupConversationsByRecency(conversations);
     final hasResults =
         pinned.isNotEmpty || conversations.isNotEmpty || archived.isNotEmpty;
@@ -404,7 +425,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
         for (var index = 0; index < groups.length; index++) ...[
           SliverToBoxAdapter(
             child: _sectionHeader(
-              groups[index].title,
+              _recencyGroupLabel(AppLocalizations.of(context)!, groups[index].group),
               separatedFromPrevious: index > 0,
             ),
           ),
@@ -418,7 +439,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
           child: ListTile(
             key: const ValueKey<String>('archived_conversations_toggle'),
             leading: const Icon(Icons.archive_outlined),
-            title: Text('Archived (${archived.length})'),
+            title: Text(l10n.drawerArchivedSection(archived.length)),
             trailing: AnimatedRotation(
               turns: showArchivedRows ? 0.5 : 0,
               duration: motionDuration(context, HowAIMotion.quick),
@@ -517,7 +538,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
         selected: isSelected,
         selectedTileColor: Colors.transparent,
         trailing: PopupMenuButton<_ConversationAction>(
-          tooltip: 'Conversation actions',
+          tooltip: AppLocalizations.of(context)!.drawerConversationActionsTooltip,
           onSelected: (action) =>
               _handleConversationAction(context, provider, c, action),
           itemBuilder: (context) => [
@@ -526,13 +547,18 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
                 value: _ConversationAction.pin,
                 child: _menuAction(
                   c.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
-                  c.isPinned ? 'Unpin' : 'Pin',
+                  c.isPinned
+                      ? AppLocalizations.of(context)!.drawerUnpin
+                      : AppLocalizations.of(context)!.drawerPin,
                 ),
               ),
             if (!isArchived)
               PopupMenuItem(
                 value: _ConversationAction.rename,
-                child: _menuAction(Icons.edit_outlined, 'Rename'),
+                child: _menuAction(
+                  Icons.edit_outlined,
+                  AppLocalizations.of(context)!.drawerRename,
+                ),
               ),
             PopupMenuItem(
               value: isArchived
@@ -540,7 +566,9 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
                   : _ConversationAction.archive,
               child: _menuAction(
                 isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
-                isArchived ? 'Restore' : 'Archive',
+                isArchived
+                    ? AppLocalizations.of(context)!.drawerRestore
+                    : AppLocalizations.of(context)!.drawerArchive,
               ),
             ),
             PopupMenuItem(
@@ -663,7 +691,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Rename conversation'),
+        title: Text(AppLocalizations.of(context)!.drawerRenameTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -701,9 +729,11 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
         await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Delete conversation?'),
+            title: Text(AppLocalizations.of(context)!.drawerDeleteTitle),
             content: Text(
-              '“${_getDisplayTitle(conversation)}” and its messages will be permanently deleted.',
+              AppLocalizations.of(context)!.drawerDeleteBody(
+                _getDisplayTitle(conversation),
+              ),
             ),
             actions: [
               TextButton(
@@ -835,7 +865,9 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          subscriptionService.isPremium ? 'Pro' : 'Free',
+                          subscriptionService.isPremium
+                              ? AppLocalizations.of(context)!.drawerTierPro
+                              : AppLocalizations.of(context)!.drawerTierFree,
                           style: TextStyle(
                             color: colors.textSecondary,
                             fontSize: 12,
@@ -878,7 +910,7 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
         children: [
           _buildWorkspaceDestination(
             icon: Icons.checklist_rounded,
-            label: 'Automations',
+            label: AppLocalizations.of(context)!.automationsTitle,
             onTap: () {
               unawaited(_closeThenNavigate('/actions'));
             },

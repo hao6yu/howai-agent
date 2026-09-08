@@ -72,6 +72,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String get translate => 'Перевести';
 
   @override
+  String get drawerClearSearch => 'Очистить поиск';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'В архиве ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Действия с диалогом';
+
+  @override
+  String get drawerPin => 'Закрепить';
+
+  @override
+  String get drawerUnpin => 'Открепить';
+
+  @override
+  String get drawerRename => 'Переименовать';
+
+  @override
+  String get drawerArchive => 'В архив';
+
+  @override
+  String get drawerRestore => 'Восстановить';
+
+  @override
+  String get drawerRenameTitle => 'Переименовать диалог';
+
+  @override
+  String get drawerDeleteTitle => 'Удалить диалог?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '«$name» и его сообщения будут удалены безвозвратно.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Сегодня';
+
+  @override
+  String get drawerGroup7 => 'Последние 7 дней';
+
+  @override
+  String get drawerGroup30 => 'Последние 30 дней';
+
+  @override
+  String get drawerGroupOlder => 'Старые';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Бесплатно';
+
+  @override
   String get automationsTitle => 'Автоматизации';
 
   @override

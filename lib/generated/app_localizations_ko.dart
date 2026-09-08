@@ -72,6 +72,61 @@ class AppLocalizationsKo extends AppLocalizations {
   String get translate => '번역';
 
   @override
+  String get drawerClearSearch => '검색 지우기';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return '보관됨 ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => '대화 작업';
+
+  @override
+  String get drawerPin => '고정';
+
+  @override
+  String get drawerUnpin => '고정 해제';
+
+  @override
+  String get drawerRename => '이름 바꾸기';
+
+  @override
+  String get drawerArchive => '보관';
+
+  @override
+  String get drawerRestore => '복원';
+
+  @override
+  String get drawerRenameTitle => '대화 이름 바꾸기';
+
+  @override
+  String get drawerDeleteTitle => '대화를 삭제할까요?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '$name과(와) 모든 메시지가 영구적으로 삭제됩니다.';
+  }
+
+  @override
+  String get drawerGroupToday => '오늘';
+
+  @override
+  String get drawerGroup7 => '지난 7일';
+
+  @override
+  String get drawerGroup30 => '지난 30일';
+
+  @override
+  String get drawerGroupOlder => '이전';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => '무료';
+
+  @override
   String get automationsTitle => '자동화';
 
   @override

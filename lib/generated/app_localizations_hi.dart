@@ -72,6 +72,61 @@ class AppLocalizationsHi extends AppLocalizations {
   String get translate => 'अनुवाद करें';
 
   @override
+  String get drawerClearSearch => 'खोज साफ़ करें';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'संग्रहित ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'बातचीत कार्रवाइयाँ';
+
+  @override
+  String get drawerPin => 'पिन करें';
+
+  @override
+  String get drawerUnpin => 'अनपिन करें';
+
+  @override
+  String get drawerRename => 'नाम बदलें';
+
+  @override
+  String get drawerArchive => 'संग्रहित करें';
+
+  @override
+  String get drawerRestore => 'पुनर्स्थापित करें';
+
+  @override
+  String get drawerRenameTitle => 'बातचीत का नाम बदलें';
+
+  @override
+  String get drawerDeleteTitle => 'बातचीत हटाएं?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '$name और उसके संदेश स्थायी रूप से हटा दिए जाएंगे।';
+  }
+
+  @override
+  String get drawerGroupToday => 'आज';
+
+  @override
+  String get drawerGroup7 => 'पिछले 7 दिन';
+
+  @override
+  String get drawerGroup30 => 'पिछले 30 दिन';
+
+  @override
+  String get drawerGroupOlder => 'पुराने';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'निःशुल्क';
+
+  @override
   String get automationsTitle => 'स्वचालन';
 
   @override

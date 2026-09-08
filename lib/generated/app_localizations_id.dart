@@ -72,6 +72,61 @@ class AppLocalizationsId extends AppLocalizations {
   String get translate => 'Terjemahkan';
 
   @override
+  String get drawerClearSearch => 'Hapus pencarian';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'Diarsipkan ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => 'Tindakan percakapan';
+
+  @override
+  String get drawerPin => 'Sematkan';
+
+  @override
+  String get drawerUnpin => 'Lepas sematan';
+
+  @override
+  String get drawerRename => 'Ganti nama';
+
+  @override
+  String get drawerArchive => 'Arsipkan';
+
+  @override
+  String get drawerRestore => 'Pulihkan';
+
+  @override
+  String get drawerRenameTitle => 'Ganti nama percakapan';
+
+  @override
+  String get drawerDeleteTitle => 'Hapus percakapan?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '“$name” dan pesannya akan dihapus permanen.';
+  }
+
+  @override
+  String get drawerGroupToday => 'Hari ini';
+
+  @override
+  String get drawerGroup7 => '7 hari terakhir';
+
+  @override
+  String get drawerGroup30 => '30 hari terakhir';
+
+  @override
+  String get drawerGroupOlder => 'Lebih lama';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => 'Gratis';
+
+  @override
   String get automationsTitle => 'Otomasi';
 
   @override

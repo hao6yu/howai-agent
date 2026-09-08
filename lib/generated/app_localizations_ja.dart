@@ -72,6 +72,61 @@ class AppLocalizationsJa extends AppLocalizations {
   String get translate => '翻訳';
 
   @override
+  String get drawerClearSearch => '検索をクリア';
+
+  @override
+  String drawerArchivedSection(Object count) {
+    return 'アーカイブ済み ($count)';
+  }
+
+  @override
+  String get drawerConversationActionsTooltip => '会話の操作';
+
+  @override
+  String get drawerPin => 'ピン留め';
+
+  @override
+  String get drawerUnpin => 'ピン留め解除';
+
+  @override
+  String get drawerRename => '名称変更';
+
+  @override
+  String get drawerArchive => 'アーカイブ';
+
+  @override
+  String get drawerRestore => '復元';
+
+  @override
+  String get drawerRenameTitle => '会話の名前を変更';
+
+  @override
+  String get drawerDeleteTitle => '会話を削除しますか?';
+
+  @override
+  String drawerDeleteBody(Object name) {
+    return '「$name」とそのメッセージは完全に削除されます。';
+  }
+
+  @override
+  String get drawerGroupToday => '今日';
+
+  @override
+  String get drawerGroup7 => '過去7日間';
+
+  @override
+  String get drawerGroup30 => '過去30日間';
+
+  @override
+  String get drawerGroupOlder => 'それ以前';
+
+  @override
+  String get drawerTierPro => 'Pro';
+
+  @override
+  String get drawerTierFree => '無料';
+
+  @override
   String get automationsTitle => 'オートメーション';
 
   @override

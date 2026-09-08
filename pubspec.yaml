@@ -85,6 +85,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Real SQLite for database-service tests without platform plugins.
+  sqflite_common_ffi: ^2.3.4
 
 flutter:
   # Several iOS plugins in this app still require CocoaPods. Keep Flutter from

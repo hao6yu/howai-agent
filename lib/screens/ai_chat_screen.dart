@@ -3550,12 +3550,9 @@ class _AiChatScreenState extends State<AiChatScreen>
       _messages.remove(message);
     });
     if (message.id != null) {
-      await _databaseService.deleteChatMessagesBefore(
-        DateTime.parse(message.timestamp).add(const Duration(milliseconds: 1)),
-        profileId: message.profileId,
-      );
-      // The above deletes all messages before the given timestamp, but we want to delete just this one.
-      // Let's add a dedicated delete method for a single message if needed.
+      // Single-row delete by primary key. The previous implementation here
+      // deleted every message before this timestamp for the whole profile.
+      await _databaseService.deleteChatMessageById(message.id!);
     }
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     ScaffoldMessenger.of(context).showSnackBar(

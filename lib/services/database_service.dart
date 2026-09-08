@@ -35,6 +35,15 @@ class DatabaseService {
 
   DatabaseService._internal();
 
+  /// Test-only seam: injects an already-opened database (for example one
+  /// created by `sqflite_common_ffi`) so SQL behaviour such as message
+  /// deletion can be exercised without platform plugin setup. Passing null
+  /// clears the injected database.
+  @visibleForTesting
+  static void setDatabaseForTesting(Database? db) {
+    _database = db;
+  }
+
   String? get activeAccountId => _activeAccountId;
 
   /// Switches SQLite storage to an account-specific file.
@@ -1322,20 +1331,20 @@ class DatabaseService {
     }
   }
 
-  Future<int> deleteChatMessagesBefore(DateTime date, {int? profileId}) async {
+  /// Deletes exactly one message row by its primary key.
+  ///
+  /// Replaces `deleteChatMessagesBefore`, which filtered only on
+  /// `timestamp < ?` plus `profile_id` and therefore deleted every message
+  /// a user had ever sent before the target — across all conversations —
+  /// when the UI asked to delete a single message. Any call site that ever
+  /// needs a bulk delete must name its blast radius explicitly in its own
+  /// method name; this one cannot.
+  Future<int> deleteChatMessageById(int id) async {
     final db = await database;
-    String whereClause = 'timestamp < ?';
-    List<dynamic> whereArgs = [date.toIso8601String()];
-
-    if (profileId != null) {
-      whereClause += ' AND profile_id = ?';
-      whereArgs.add(profileId);
-    }
-
     return await db.delete(
       'chat_messages',
-      where: whereClause,
-      whereArgs: whereArgs,
+      where: 'id = ?',
+      whereArgs: [id],
     );
   }
 

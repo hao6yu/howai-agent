@@ -3,6 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.111.0";
 import {
   batchAttachmentPaths,
   CHAT_ATTACHMENT_BUCKET,
+  isSafeAccountSubfolder,
+  partitionStorageLevel,
   selectableAttachmentPaths,
 } from "../_shared/account-deletion.ts";
 
@@ -102,25 +104,12 @@ Deno.serve(async (req) => {
 async function deleteAccountAttachments(userId: string): Promise<number> {
   let removed = 0;
   // Upper bound on sweeps; each pass deletes everything it lists, so the
-  // prefix must be empty within a few pages. If it never empties (a remove
+  // prefix must be empty within a few passes. If it never empties (a remove
   // that silently keeps failing to take effect), we stop and the caller
   // aborts WITHOUT deleting the account, which stays retriable.
   const maxPasses = 1000;
   for (let pass = 0; pass < maxPasses; pass += 1) {
-    // Offset stays at 0: every listed page is deleted before the next list,
-    // so the remaining objects always start at offset 0.
-    const { data: page, error: listError } = await supabaseAdmin!.storage
-      .from(CHAT_ATTACHMENT_BUCKET)
-      .list(userId, { limit: STORAGE_PAGE_SIZE });
-    if (listError) throw listError;
-    const paths = selectableAttachmentPaths(
-      (page ?? [])
-        // Folder placeholders carry a null id; remove() must only ever see
-        // real object paths inside the account's own prefix.
-        .filter((entry) => entry.id !== null)
-        .map((entry) => entry.name),
-      userId,
-    );
+    const paths = await collectAccountAttachmentPaths(userId);
     if (paths.length === 0) return removed;
     for (const batch of batchAttachmentPaths(paths)) {
       const { error: removeError } = await supabaseAdmin!.storage
@@ -131,6 +120,47 @@ async function deleteAccountAttachments(userId: string): Promise<number> {
     }
   }
   throw new Error("Account attachments did not clear.");
+}
+
+// Attachments nest below the account prefix (`<userId>/<messageClientId>/<file>`),
+// and storage.list() returns names RELATIVE to the listed folder with folder
+// placeholders carrying a null id. The sweep therefore walks the prefix
+// breadth-first, rebuilding every object path from the bucket root before it
+// can be selected for removal. Each pass re-lists from scratch and pages with
+// offsets, which stays valid because this pass removes only after collecting.
+async function collectAccountAttachmentPaths(
+  userId: string,
+): Promise<string[]> {
+  const collected: string[] = [];
+  let frontier = [userId];
+  const maxDepth = 5;
+  for (let depth = 0; depth <= maxDepth && frontier.length > 0; depth += 1) {
+    const nextFolders: string[] = [];
+    for (const folder of frontier) {
+      let offset = 0;
+      while (true) {
+        const { data: page, error: listError } = await supabaseAdmin!.storage
+          .from(CHAT_ATTACHMENT_BUCKET)
+          .list(folder, { limit: STORAGE_PAGE_SIZE, offset });
+        if (listError) throw listError;
+        const entries = page ?? [];
+        const { objectPaths, subfolders } = partitionStorageLevel(
+          entries,
+          folder,
+        );
+        // Defense in depth: only paths strictly inside the account's own
+        // prefix are removable, and only in-prefix subfolders are walkable.
+        collected.push(...selectableAttachmentPaths(objectPaths, userId));
+        nextFolders.push(
+          ...subfolders.filter((folder) => isSafeAccountSubfolder(folder, userId)),
+        );
+        if (entries.length < STORAGE_PAGE_SIZE) break;
+        offset += STORAGE_PAGE_SIZE;
+      }
+    }
+    frontier = nextFolders;
+  }
+  return collected;
 }
 
 async function authenticateUser(

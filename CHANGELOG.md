@@ -21,6 +21,13 @@
 - Subscription screens no longer assert "First month free" / "Start free
   month today" unconditionally: the claims render only when the store's
   own product data reports a qualifying free-month introductory offer.
+- Account deletion (Settings → Delete account) now actually removes chat
+  attachments from storage. The delete-account Edge Function previously
+  listed only the top level of the account's storage folder and compared
+  folder-relative names against full-path prefixes, so the sweep always
+  selected zero objects and reported success while every attachment
+  survived deletion; the sweep now walks the account prefix recursively
+  and rebuilds bucket-root paths before removal.
 
 ## 2.0.5+50 — 2026-08-25
 

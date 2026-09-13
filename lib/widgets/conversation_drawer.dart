@@ -651,12 +651,14 @@ class _ConversationDrawerState extends State<ConversationDrawer> {
       _showExportSnack(context, AppLocalizations.of(context)!.exportMyDataFailed);
       return;
     }
-    // getChatMessages returns newest-first; flip to chronological and lift
-    // the default 100-row window so a full thread exports.
-    final messages = (await _databaseService.getChatMessages(
+    // getChatMessages already returns chronological order (oldest-first; it
+    // orders DESC internally and reverses before returning), and the limit
+    // is lifted above the default page so a full thread exports. Reversing
+    // here produced a newest-first export in 2.0.7 (post-review fix).
+    final messages = await _databaseService.getChatMessages(
       conversationId: conversationId,
       limit: 5000,
-    )).reversed.toList();
+    );
     final markdown = buildConversationMarkdown(
       title: conversation.title,
       messages: messages,

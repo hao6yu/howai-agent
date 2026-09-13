@@ -28,6 +28,9 @@
   selected zero objects and reported success while every attachment
   survived deletion; the sweep now walks the account prefix recursively
   and rebuilds bucket-root paths before removal.
+- Conversation share/export renders the transcript in chronological order
+  (it previously came out newest-to-oldest due to a stray reversal of an
+  already-chronological fetch).
 
 ## 2.0.5+50 — 2026-08-25
 
